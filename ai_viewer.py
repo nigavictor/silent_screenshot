@@ -1,0 +1,246 @@
+import os
+import time
+import base64
+import replicate
+import json
+from pathlib import Path
+from fastapi import FastAPI, BackgroundTasks, Request
+from fastapi.responses import HTMLResponse, FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+from dotenv import load_dotenv
+import asyncio
+import subprocess
+from datetime import datetime
+from typing import List
+from pydantic import BaseModel
+
+from screenshot_utils import take_screenshot, get_image_hash, stitch_images
+
+# === Load environment variables ===
+load_dotenv()
+REPLICATE_API_TOKEN = os.getenv("REPLICATE_API_TOKEN")
+REPLICATE_AI_MODEL = os.getenv("REPLICATE_AI_MODEL")
+
+# === Set Replicate API token globally ===
+os.environ["REPLICATE_API_TOKEN"] = REPLICATE_API_TOKEN
+
+# === FastAPI app ===
+app = FastAPI()
+SNAPS_DIR = Path(__file__).parent / "snaps"
+HISTORY_FILE = Path(__file__).parent / "history.jsonl"
+
+# Mount static files (CSS, JS) and templates
+app.mount("/static", StaticFiles(directory="static"), name="static")
+templates = Jinja2Templates(directory="templates")
+
+screenshot_task_process = None # To hold the background screenshot process
+
+# === History Management ===
+def load_history():
+    if not HISTORY_FILE.exists():
+        return []
+    with open(HISTORY_FILE, "r") as f:
+        return [json.loads(line) for line in f]
+
+def add_history_entry(entry):
+    with open(HISTORY_FILE, "a") as f:
+        f.write(json.dumps(entry) + "\n")
+
+# === AI solver class ===
+class AIAptitudeSolver:
+    def __init__(self):
+        self.model = REPLICATE_AI_MODEL
+        self.history = load_history()
+
+    def run_ocr_model(self, image_path: str) -> str:
+        image_hash = get_image_hash(Path(image_path))
+
+        # Check for duplicate in history
+        for entry in self.history:
+            if entry["image_hash"] == image_hash:
+                print(f"🖼️ Duplicate image hash found. Returning historical response for {image_hash[:8]}...")
+                return entry["ai_response"]
+
+        # If not a duplicate, proceed with Replicate API call
+        # Convert image to base64 Data URL
+        with open(image_path, "rb") as f:
+            image_bytes = f.read()
+        image_b64 = base64.b64encode(image_bytes).decode()
+        image_data_url = f"data:image/png;base64,{image_b64}"
+
+        # Prepare prompt and inputs
+        input_data = {
+            "prompt": (
+                "You are an assistant helping someone prepare for aptitude tests, job interviews, or coding challenges. "
+                "Analyze the image carefully. "
+                "If code is present, your primary task is to explain what the code does, its purpose, and how it works, even if no explicit question is asked. "
+                "If there is also an explicit question related to the code, answer that question based on the code provided. "
+                "If no code is present but there is a question, answer the question and provide a step-by-step explanation. "
+                "If it's a multiple-choice question, indicate the correct letter. "
+                "If the image is unclear, doesn't contain discernible code, or a clear question, respond with 'Unable to determine the content from the image. Please provide a clearer screenshot or a specific question.' "
+                "Keep your response concise and focused on the primary content you identify. "
+                "Also, try to identify if the content is a Multiple Choice Question (MCQ), involves Code, or if there's an Error/issue presented. "
+                "Prepend the most relevant tag(s) like [MCQ], [Code], [Error] to your summary if applicable. If you identify code, always include [Code] in the tags."
+            ),
+            "image_input": [image_data_url],
+            "system_prompt": "You are a helpful test prep tutor."
+        }
+
+        print("🚀 Sending screenshot to Replicate...")
+        try:
+            prediction = replicate.run(self.model, input=input_data)
+            # Handle prediction being a list of strings
+            if isinstance(prediction, list):
+                response = "".join(prediction).strip()
+            else:
+                response = prediction.strip()
+            print("✅ Response received")
+
+            # Extract summary and tags from the response
+            first_line = response.split('\n')[0]
+            summary = first_line
+            tags = []
+            if "[MCQ]" in first_line: tags.append("MCQ")
+            if "[Code]" in first_line: tags.append("Code")
+            if "[Error]" in first_line: tags.append("Error")
+
+            # Add to history
+            timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+            history_entry = {
+                "timestamp": timestamp,
+                "image_hash": image_hash,
+                "screenshot_path": str(image_path),
+                "summary": summary,
+                "ai_response": response,
+                "tags": tags
+            }
+            add_history_entry(history_entry)
+            self.history.append(history_entry) # Update in-memory history
+
+            return response
+        except Exception as e:
+            print("❌ Replicate call failed:", e)
+            return f"Error: {e}"
+
+# === Utility: get latest image ===
+def latest_image_path():
+    files = sorted(SNAPS_DIR.glob("*.png"), key=lambda p: p.stat().st_mtime)
+    return files[-1] if files else None
+
+# === Route: Minimal UI (no image, just AI output) ===
+@app.get("/", response_class=HTMLResponse)
+async def index(request: Request):
+    return templates.TemplateResponse("index.html", {"request": request})
+
+# === Route: Latest screenshot file (used by /ai internally) ===
+@app.get("/latest.png")
+def get_latest_png():
+    path = latest_image_path()
+    if not path:
+        return JSONResponse({"error": "No screenshot found"}, status_code=404)
+    return FileResponse(path, media_type="image/png")
+
+# === Route: AI result ===
+@app.get("/ai")
+def get_ai_output():
+    path = latest_image_path()
+    if not path:
+        return {"output": "No screenshot found"}
+
+    solver = AIAptitudeSolver()
+    try:
+        result = solver.run_ocr_model(str(path))
+        # Find the history entry for the latest screenshot
+        latest_hash = get_image_hash(path)
+        history_entry = next((entry for entry in solver.history if entry["image_hash"] == latest_hash), None)
+        
+        if history_entry:
+            return {
+                "output": history_entry["ai_response"],
+                "timestamp": history_entry["timestamp"],
+                "summary": history_entry["summary"],
+                "tags": history_entry.get("tags", [])
+            }
+        else:
+            # This case should ideally not happen if run_ocr_model always adds to history
+            return {"output": result, "timestamp": "N/A", "summary": "N/A", "tags": []}
+    except Exception as e:
+        result = f"Error: {e}"
+
+    return {"output": result, "timestamp": "N/A", "summary": "N/A", "tags": []}
+
+# === Route: Take On-Demand Screenshot ===
+@app.post("/screenshot")
+async def take_ondemand_screenshot():
+    try:
+        filepath = take_screenshot()
+        image_hash = get_image_hash(filepath)
+        return JSONResponse({"message": "Screenshot taken successfully", "filepath": str(filepath), "hash": image_hash})
+    except Exception as e:
+        return JSONResponse({"error": f"Failed to take screenshot: {e}"}, status_code=500)
+
+# === Route: Start Screenshot Loop ===
+@app.post("/start_screenshot_loop")
+async def start_screenshot_loop():
+    global screenshot_task_process
+    if screenshot_task_process and screenshot_task_process.poll() is None:
+        return JSONResponse({"message": "Screenshot loop is already running"}, status_code=400)
+    
+    try:
+        screenshot_task_process = subprocess.Popen(["python", "background_screenshot_task.py"])
+        return JSONResponse({"message": "Screenshot loop started"})
+    except Exception as e:
+        return JSONResponse({"error": f"Failed to start screenshot loop: {e}"}, status_code=500)
+
+# === Route: Stop Screenshot Loop ===
+@app.post("/stop_screenshot_loop")
+async def stop_screenshot_loop():
+    global screenshot_task_process
+    if screenshot_task_process and screenshot_task_process.poll() is None:
+        screenshot_task_process.terminate()
+        screenshot_task_process.wait()
+        screenshot_task_process = None
+        return JSONResponse({"message": "Screenshot loop stopped"})
+    else:
+        return JSONResponse({"message": "Screenshot loop is not running"}, status_code=400)
+
+# Pydantic model for multi-snap request body
+class MultiSnapRequest(BaseModel):
+    image_paths: List[str]
+
+# === Route: Process Multi-Snap ===
+@app.post("/process_multi_snap")
+async def process_multi_snap(request: MultiSnapRequest):
+    if not request.image_paths:
+        return JSONResponse({"error": "No images provided for multi-snap processing"}, status_code=400)
+
+    try:
+        # Define a temporary path for the stitched image
+        stitched_image_path = SNAPS_DIR / f"stitched_snap_{datetime.now().strftime("%Y-%m-%d_%H-%M-%S")}.png"
+        
+        # Stitch the images
+        image_paths_for_stitching = [Path(p) for p in request.image_paths]
+        stitched_filepath = stitch_images(image_paths_for_stitching, stitched_image_path)
+
+        # Process the stitched image with the AI
+        solver = AIAptitudeSolver()
+        result = solver.run_ocr_model(str(stitched_filepath))
+
+        # The run_ocr_model already handles history and returns the formatted response
+        # We need to retrieve the latest history entry to return the full data
+        latest_history = solver.history[-1] if solver.history else {"output": result, "timestamp": "N/A", "summary": "N/A", "tags": []}
+        
+        return JSONResponse({
+            "output": latest_history["ai_response"],
+            "timestamp": latest_history["timestamp"],
+            "summary": latest_history["summary"],
+            "tags": latest_history.get("tags", [])
+        })
+    except Exception as e:
+        print("❌ Multi-snap processing failed:", e)
+        return JSONResponse({"error": f"Failed to process multi-snap: {e}"}, status_code=500)
+
+@app.get("/history")
+async def get_history():
+    return JSONResponse(load_history())
