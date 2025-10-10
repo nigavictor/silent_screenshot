@@ -21,6 +21,7 @@ from screenshot_utils import take_screenshot, get_image_hash, stitch_images
 load_dotenv()
 REPLICATE_API_TOKEN = os.getenv("REPLICATE_API_TOKEN")
 REPLICATE_AI_MODEL = os.getenv("REPLICATE_AI_MODEL")
+REPLICATE_TIMEOUT = int(os.getenv("REPLICATE_TIMEOUT", 60))
 
 # === Set Replicate API token globally ===
 os.environ["REPLICATE_API_TOKEN"] = REPLICATE_API_TOKEN
@@ -89,7 +90,7 @@ class AIAptitudeSolver:
 
         print("🚀 Sending screenshot to Replicate...")
         try:
-            prediction = replicate.run(self.model, input=input_data)
+            prediction = replicate.run(self.model, input=input_data, timeout=REPLICATE_TIMEOUT)
             # Handle prediction being a list of strings
             if isinstance(prediction, list):
                 response = "".join(prediction).strip()

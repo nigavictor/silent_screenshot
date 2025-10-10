@@ -6,5 +6,69 @@ This app silently captures screenshots on Ubuntu (X11) and sends them to Replica
 - Silent background screenshot every N seconds
 - Manual capture button
 - AI response via Replicate
-- History and deduplication (optional)
+- History and deduplication
+- Multi-snap (scrolling screenshot) functionality
+- Mobile-friendly web interface
+
+## Setup and Running the Application
+
+Follow these steps to get your AI Silent Screenshot Assistant up and running:
+
+### 1. Environment Variables
+Create a `.env` file in the root of your project directory (`/home/hduser/projects/silent_screenshot`) with the following content. **Remember to replace `YOUR_REPLICATE_API_TOKEN` with your actual Replicate API token.**
+
+```dotenv
+INTERVAL_SEC=10
+REPLICATE_API_TOKEN=YOUR_REPLICATE_API_TOKEN
+REPLICATE_AI_MODEL="openai/gpt-4.1-mini"
+REPLICATE_TIMEOUT=60
+```
+
+### 2. Virtual Environment and Dependencies
+It's highly recommended to use a Python virtual environment to manage dependencies. From your project root directory in the terminal:
+
+Create a virtual environment (if you haven't already):
+```bash
+python3 -m venv venv
+```
+
+Activate the virtual environment:
+```bash
+source venv/bin/activate
+```
+
+Install the required Python packages:
+```bash
+pip install fastapi uvicorn mss python-dotenv replicate Pillow jinja2 python-multipart
+```
+
+### 3. Running the FastAPI Web Application
+After setting up the environment and installing dependencies, run the FastAPI server from your project root directory with the virtual environment activated:
+
+```bash
+uvicorn ai_viewer:app --host 0.0.0.0 --port 8080 --reload
+```
+
+*   `uvicorn`: The ASGI server that runs your FastAPI application.
+*   `ai_viewer`: Refers to your `ai_viewer.py` file.
+*   `app`: Refers to the `FastAPI()` instance named `app` within `ai_viewer.py`.
+*   `--host 0.0.0.0`: Makes the application accessible from other devices on your local network.
+*   `--port 8080`: Sets the application to run on port 8080.
+*   `--reload`: (For development) Automatically restarts the server when code changes are detected.
+
+### 4. Accessing the Application
+Once the server starts, open your web browser and navigate to:
+
+`http://YOUR_MACHINE_IP_ADDRESS:8080`
+
+Replace `YOUR_MACHINE_IP_ADDRESS` with the actual IP address of the machine where you're running the server (e.g., `192.168.1.100` or `127.0.0.1` for local access).
+
+### 5. Controlling the Screenshot Loop
+The continuous background screenshot task is managed by the FastAPI application. **Do NOT run `python background_screenshot_task.py` manually in a separate terminal if you intend to control it via the UI.**
+
+Use the buttons in the web interface:
+*   **"Start Timer"**: Launches the background screenshot task.
+*   **"Stop Timer"**: Terminates the background screenshot task.
+
+Enjoy your AI Silent Screenshot Assistant!
 
