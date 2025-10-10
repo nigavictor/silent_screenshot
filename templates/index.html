@@ -2,124 +2,636 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Silent Screenshot Assistant</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>AI Interview Assistant</title>
     <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
     <style>
+        :root {
+            --touch-target: 48px;
+            --primary-color: #3B82F6;
+        }
+        
+        * {
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            overscroll-behavior-y: contain;
+            touch-action: pan-y;
+        }
+        
         .spinner {
             border: 4px solid rgba(0, 0, 0, 0.1);
-            border-left-color: #3B82F6;
+            border-left-color: var(--primary-color);
             border-radius: 50%;
-            width: 24px;
-            height: 24px;
+            width: 32px;
+            height: 32px;
             animation: spin 1s linear infinite;
         }
+        
         @keyframes spin {
-            to {
-                transform: rotate(360deg);
+            to { transform: rotate(360deg); }
+        }
+        
+        .chat-message {
+            margin-bottom: 1rem;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
             }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Mobile-optimized buttons */
+        .btn-mobile {
+            min-height: var(--touch-target);
+            min-width: var(--touch-target);
+            padding: 0.75rem 1rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            border-radius: 0.5rem;
+            transition: all 0.2s;
+            user-select: none;
+        }
+        
+        .btn-mobile:active {
+            transform: scale(0.95);
+            opacity: 0.8;
+        }
+        
+        .quick-action-btn {
+            min-height: 44px;
+            padding: 0.75rem 1rem;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+        
+        .quick-action-btn:active {
+            transform: scale(0.95);
+            border-color: currentColor;
+        }
+        
+        /* Sticky header */
+        .sticky-header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        /* Sticky quick actions */
+        .sticky-actions {
+            position: sticky;
+            top: 60px;
+            z-index: 30;
+            background: white;
+            padding: 0.75rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        /* Mobile-optimized input */
+        .mobile-input {
+            font-size: 16px !important; /* Prevents zoom on iOS */
+            min-height: var(--touch-target);
+        }
+        
+        /* Pull to refresh indicator */
+        .pull-to-refresh {
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100%);
+            background: var(--primary-color);
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 0 0 1rem 1rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            transition: transform 0.3s ease;
+            z-index: 100;
+        }
+        
+        .pull-to-refresh.visible {
+            transform: translateX(-50%) translateY(0);
+        }
+        
+        /* Swipe indicator */
+        .swipe-indicator {
+            position: fixed;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--primary-color);
+            color: white;
+            padding: 1rem 0.5rem;
+            border-radius: 0.5rem 0 0 0.5rem;
+            font-size: 0.75rem;
+            z-index: 35;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+        
+        /* Fullscreen mode */
+        .fullscreen-mode .sticky-header {
+            display: none;
+        }
+        
+        .fullscreen-mode .history-toggle {
+            position: fixed;
+            bottom: 1rem;
+            right: 1rem;
+            z-index: 50;
+        }
+        
+        /* Better mobile scrolling */
+        .scroll-container {
+            -webkit-overflow-scrolling: touch;
+            overflow-y: auto;
+        }
+        
+        /* Large touch target for links */
+        a, button {
+            touch-action: manipulation;
+        }
+        
+        /* Improve readability on mobile */
+        @media (max-width: 768px) {
+            body {
+                font-size: 16px;
+            }
+            
+            pre {
+                font-size: 0.85rem;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+            
+            .main-content {
+                padding-bottom: 6rem; /* Space for sticky input */
+            }
+        }
+        
+        /* Sticky input on mobile */
+        @media (max-width: 768px) {
+            .mobile-sticky-input {
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                background: white;
+                box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+                z-index: 30;
+                padding: 0.75rem;
+            }
+        }
+        
+        /* Hide scrollbar but keep functionality */
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        
+        /* Connection status indicator */
+        .connection-status {
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #EF4444;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 0 0 0.5rem 0.5rem;
+            font-size: 0.875rem;
+            z-index: 100;
+            display: none;
+        }
+        
+        .connection-status.offline {
+            display: block;
+        }
+        
+        /* Haptic feedback animation */
+        @keyframes haptic {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(0.98); }
+        }
+        
+        .haptic-feedback {
+            animation: haptic 0.1s ease;
         }
     </style>
 </head>
-<body class="bg-gray-100 flex flex-col md:flex-row min-h-screen relative">
-    <!-- Main Content Panel -->
-    <div id="mainContent" class="flex-1 p-4 md:p-6 flex flex-col transition-all duration-300 ease-in-out">
-        <header class="flex flex-col sm:flex-row justify-between items-center mb-4 md:mb-6 space-y-2 sm:space-y-0">
-            <h1 class="text-2xl md:text-3xl font-bold text-gray-800">🧠 AI Assistant</h1>
-            <div class="flex flex-wrap justify-center gap-2">
-                <button id="takeScreenshotBtn" class="bg-blue-600 text-white px-3 py-1.5 text-sm rounded-md shadow hover:bg-blue-700 transition duration-300">Take Screenshot Now</button>
-                <button id="startTimerBtn" class="bg-green-600 text-white px-3 py-1.5 text-sm rounded-md shadow hover:bg-green-700 transition duration-300">Start Timer</button>
-                <button id="stopTimerBtn" class="bg-red-600 text-white px-3 py-1.5 text-sm rounded-md shadow hover:bg-red-700 transition duration-300">Stop Timer</button>
-                <button id="refreshLatestBtn" class="bg-gray-600 text-white px-3 py-1.5 text-sm rounded-md shadow hover:bg-gray-700 transition duration-300">Refresh Latest</button>
-                <button id="openHistoryBtn" class="md:hidden bg-indigo-600 text-white px-3 py-1.5 text-sm rounded-md shadow hover:bg-indigo-700 transition duration-300">View History</button>
-                
-                <!-- Multi-snap controls -->
-                <button id="startMultiSnapBtn" class="bg-purple-600 text-white px-3 py-1.5 text-sm rounded-md shadow hover:bg-purple-700 transition duration-300">Start Multi-Snap</button>
-                <button id="snapNextSectionBtn" class="bg-yellow-600 text-white px-3 py-1.5 text-sm rounded-md shadow hover:bg-yellow-700 transition duration-300 hidden">Snap Next (<span id="snapCount">0</span>)</button>
-                <button id="processMultiSnapBtn" class="bg-teal-600 text-white px-3 py-1.5 text-sm rounded-md shadow hover:bg-teal-700 transition duration-300 hidden">Process Multi-Snap</button>
-            </div>
-        </header>
-
-        <main class="bg-white p-4 md:p-6 rounded-lg shadow-md flex-1 overflow-auto">
-            <div id="loadingSpinner" class="hidden flex justify-center items-center py-8 md:py-10">
-                <div class="spinner"></div>
-                <p class="ml-3 text-gray-600 text-sm md:text-base">AI is thinking...</p>
-            </div>
-            <div id="multiSnapPreview" class="hidden grid grid-cols-2 gap-4 mb-4"></div>
-            <div id="aiResponse" class="prose max-w-none">
-                <h3 class="text-lg md:text-xl font-semibold text-gray-700 mb-2">Latest AI Response</h3>
-                <p id="aiTimestamp" class="text-xs md:text-sm text-gray-500 mb-2 md:mb-4"></p>
-                <div id="aiTags" class="mb-2 md:mb-4 flex flex-wrap gap-2"></div>
-                <p id="aiSummary" class="text-base md:text-lg font-medium text-gray-600 mb-2 md:mb-4"></p>
-                <pre id="aiFullResponse" class="bg-gray-50 p-3 md:p-4 rounded-md text-gray-800 whitespace-pre-wrap font-mono text-xs md:text-sm"></pre>
-            </div>
-        </main>
+<body class="bg-gray-100 min-h-screen">
+    <!-- Connection Status -->
+    <div id="connectionStatus" class="connection-status">
+        ⚠️ Connection Lost
+    </div>
+    
+    <!-- Pull to Refresh Indicator -->
+    <div id="pullToRefresh" class="pull-to-refresh">
+        ↓ Pull to refresh
+    </div>
+    
+    <!-- Swipe Indicator (only shows initially on mobile) -->
+    <div id="swipeIndicator" class="swipe-indicator md:hidden">
+        ← Swipe<br>History
     </div>
 
-    <!-- History Panel -->
-    <aside id="historyPanel" class="bg-gray-800 text-white w-64 md:w-80 p-4 md:p-6 flex flex-col transition-all duration-300 ease-in-out transform md:translate-x-0 translate-x-full fixed top-0 right-0 h-full md:relative md:h-auto z-50 md:z-auto">
-        <div class="flex justify-between items-center mb-4 md:mb-6">
-            <h2 class="text-xl md:text-2xl font-bold">🕓 History</h2>
-            <button id="closeHistoryBtn" class="md:hidden text-white text-xl">✖</button>
+    <!-- Main Container -->
+    <div id="mainContainer" class="flex flex-col md:flex-row min-h-screen">
+        
+        <!-- Main Content Panel -->
+        <div id="mainContent" class="flex-1 flex flex-col main-content">
+            
+            <!-- Sticky Header -->
+            <header id="stickyHeader" class="sticky-header p-3 md:p-4">
+                <div class="flex justify-between items-center mb-2">
+                    <h1 class="text-xl md:text-2xl font-bold text-gray-800">🧠 Interview AI</h1>
+                    <div class="flex gap-2">
+                        <button id="fullscreenBtn" class="md:hidden bg-gray-200 text-gray-700 p-2 rounded-md">
+                            📱
+                        </button>
+                        <button id="openHistoryBtn" class="md:hidden bg-indigo-600 text-white p-2 rounded-md">
+                            🕓
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Main Action Buttons (Mobile Optimized) -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <button id="takeScreenshotBtn" class="btn-mobile bg-blue-600 text-white shadow hover:bg-blue-700">
+                        📸 Snap
+                    </button>
+                    <button id="refreshLatestBtn" class="btn-mobile bg-gray-600 text-white shadow hover:bg-gray-700">
+                        🔄 Refresh
+                    </button>
+                    <button id="startTimerBtn" class="btn-mobile bg-green-600 text-white shadow hover:bg-green-700">
+                        ▶️ Auto
+                    </button>
+                    <button id="stopTimerBtn" class="btn-mobile bg-red-600 text-white shadow hover:bg-red-700">
+                        ⏹️ Stop
+                    </button>
+                </div>
+                
+                <!-- Multi-snap controls (hidden by default) -->
+                <div id="multiSnapControls" class="hidden mt-2 grid grid-cols-3 gap-2">
+                    <button id="startMultiSnapBtn" class="btn-mobile bg-purple-600 text-white shadow hover:bg-purple-700">
+                        Multi-Snap
+                    </button>
+                    <button id="snapNextSectionBtn" class="btn-mobile bg-yellow-600 text-white shadow hover:bg-yellow-700 hidden">
+                        Next (<span id="snapCount">0</span>)
+                    </button>
+                    <button id="processMultiSnapBtn" class="btn-mobile bg-teal-600 text-white shadow hover:bg-teal-700 hidden">
+                        Process
+                    </button>
+                </div>
+            </header>
+
+            <!-- Content Area -->
+            <main class="flex-1 p-3 md:p-4 overflow-y-auto scroll-container hide-scrollbar" id="mainScrollArea">
+                
+                <!-- Loading Spinner -->
+                <div id="loadingSpinner" class="hidden flex flex-col justify-center items-center py-10">
+                    <div class="spinner"></div>
+                    <p class="mt-3 text-gray-600 font-medium">AI is thinking...</p>
+                </div>
+                
+                <!-- Multi-snap Preview -->
+                <div id="multiSnapPreview" class="hidden grid grid-cols-2 gap-2 mb-4"></div>
+                
+                <!-- AI Response Container -->
+                <div id="aiResponse" class="bg-white rounded-lg shadow-md p-4">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="text-lg font-bold text-gray-700">Latest Response</h3>
+                        <button id="copyResponseBtn" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-3 py-2 text-sm rounded-md font-semibold">
+                            📋
+                        </button>
+                    </div>
+                    
+                    <p id="aiTimestamp" class="text-xs text-gray-500 mb-3"></p>
+                    <div id="aiTags" class="mb-3 flex flex-wrap gap-2"></div>
+                    <p id="aiSummary" class="text-base font-semibold text-gray-700 mb-3 leading-relaxed"></p>
+                    <pre id="aiFullResponse" class="bg-gray-50 p-3 rounded-md text-gray-800 whitespace-pre-wrap font-mono text-sm leading-relaxed overflow-x-auto"></pre>
+                </div>
+                
+                <!-- Quick Actions (Sticky on mobile) -->
+                <div id="quickActionsContainer" class="hidden mt-4 sticky-actions md:static md:mt-4 bg-white rounded-lg shadow-md p-3">
+                    <p class="text-sm font-bold text-gray-700 mb-3">⚡ Quick Actions</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button class="quick-action-btn bg-blue-50 hover:bg-blue-100 text-blue-800 rounded-md" data-question="Can you explain this in simpler terms?">
+                            🔍 Simpler
+                        </button>
+                        <button class="quick-action-btn bg-green-50 hover:bg-green-100 text-green-800 rounded-md" data-question="Can you provide a concrete example?">
+                            💡 Example
+                        </button>
+                        <button class="quick-action-btn bg-purple-50 hover:bg-purple-100 text-purple-800 rounded-md" data-question="What is the time and space complexity?">
+                            ⏱️ Complexity
+                        </button>
+                        <button class="quick-action-btn bg-red-50 hover:bg-red-100 text-red-800 rounded-md" data-question="What are common mistakes or edge cases to watch out for?">
+                            🐛 Edge Cases
+                        </button>
+                        <button class="quick-action-btn bg-yellow-50 hover:bg-yellow-100 text-yellow-800 rounded-md" data-question="Can you walk through this step by step?">
+                            📝 Step-by-Step
+                        </button>
+                        <button class="quick-action-btn bg-indigo-50 hover:bg-indigo-100 text-indigo-800 rounded-md" data-question="What is the best practice approach for this?">
+                            🎯 Best Practice
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Conversation History -->
+                <div id="conversationContainer" class="hidden mt-4 bg-white rounded-lg shadow-md p-4">
+                    <div class="flex justify-between items-center mb-3">
+                        <h4 class="text-base font-bold text-gray-700">💬 Conversation</h4>
+                        <button id="clearConversationBtn" class="text-xs text-gray-500 hover:text-red-600 font-semibold">Clear</button>
+                    </div>
+                    <div id="conversationHistory" class="space-y-3 max-h-96 overflow-y-auto scroll-container hide-scrollbar border-l-4 border-gray-300 pl-3">
+                        <!-- Conversation messages will be added here -->
+                    </div>
+                </div>
+                
+                <!-- Spacer for mobile sticky input -->
+                <div class="h-32 md:h-4"></div>
+            </main>
+
+            <!-- Follow-up Input (Sticky on mobile) -->
+            <div id="followUpContainer" class="hidden mobile-sticky-input md:relative md:bottom-auto p-4 bg-white md:bg-gray-50 md:border-t-2 md:border-gray-200">
+                <label for="followUpInput" class="block text-sm font-bold text-gray-700 mb-2">Ask follow-up:</label>
+                <div class="flex gap-2">
+                    <input 
+                        type="text" 
+                        id="followUpInput" 
+                        placeholder="Type your question..." 
+                        class="mobile-input flex-1 px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    />
+                    <button id="sendFollowUpBtn" class="btn-mobile bg-blue-600 hover:bg-blue-700 text-white font-bold whitespace-nowrap">
+                        Send
+                    </button>
+                </div>
+                <p class="text-xs text-gray-500 mt-2">💡 Tip: Tap Quick Actions above for fast questions</p>
+            </div>
         </div>
-        <ul id="historyList" class="space-y-3 md:space-y-4 flex-1 overflow-y-auto">
-            <!-- History items will be loaded here -->
-        </ul>
-    </aside>
+
+        <!-- History Panel -->
+        <aside id="historyPanel" class="bg-gray-800 text-white w-full md:w-80 p-4 flex flex-col transition-all duration-300 ease-in-out transform translate-x-full md:translate-x-0 fixed top-0 right-0 h-full md:relative z-50">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold">🕓 History</h2>
+                <button id="closeHistoryBtn" class="text-white text-2xl font-bold p-2">✖</button>
+            </div>
+            <ul id="historyList" class="space-y-3 flex-1 overflow-y-auto scroll-container hide-scrollbar">
+                <!-- History items will be loaded here -->
+            </ul>
+        </aside>
+    </div>
 
     <!-- Overlay for mobile history panel -->
-    <div id="historyOverlay" class="fixed inset-0 bg-black opacity-0 pointer-events-none transition-opacity duration-300 ease-in-out z-40 md:hidden"></div>
+    <div id="historyOverlay" class="fixed inset-0 bg-black opacity-0 pointer-events-none transition-opacity duration-300 ease-in-out z-40"></div>
 
     <script>
-        const aiResponseDiv = document.getElementById('aiResponse');
-        const aiTimestamp = document.getElementById('aiTimestamp');
-        const aiSummary = document.getElementById('aiSummary');
-        const aiFullResponse = document.getElementById('aiFullResponse');
-        const loadingSpinner = document.getElementById('loadingSpinner');
-        const aiTagsDiv = document.getElementById('aiTags');
-        const takeScreenshotBtn = document.getElementById('takeScreenshotBtn');
-        const startTimerBtn = document.getElementById('startTimerBtn');
-        const stopTimerBtn = document.getElementById('stopTimerBtn');
-        const refreshLatestBtn = document.getElementById('refreshLatestBtn');
-        const openHistoryBtn = document.getElementById('openHistoryBtn');
-        const historyPanel = document.getElementById('historyPanel');
-        const closeHistoryBtn = document.getElementById('closeHistoryBtn');
-        const historyList = document.getElementById('historyList');
-        const historyOverlay = document.getElementById('historyOverlay');
-        const mainContent = document.getElementById('mainContent');
-
-        // Multi-snap elements
-        const startMultiSnapBtn = document.getElementById('startMultiSnapBtn');
-        const snapNextSectionBtn = document.getElementById('snapNextSectionBtn');
-        const processMultiSnapBtn = document.getElementById('processMultiSnapBtn');
-        const snapCountSpan = document.getElementById('snapCount');
-        const multiSnapPreview = document.getElementById('multiSnapPreview');
-
+        // Global state
+        let currentImageHash = '';
         let snappedImages = [];
         let multiSnapMode = false;
+        let isFullscreen = false;
+        let pullStartY = 0;
+        let isPulling = false;
+        
+        // DOM Elements
+        const elements = {
+            mainContent: document.getElementById('mainContent'),
+            mainScrollArea: document.getElementById('mainScrollArea'),
+            aiResponseDiv: document.getElementById('aiResponse'),
+            aiTimestamp: document.getElementById('aiTimestamp'),
+            aiSummary: document.getElementById('aiSummary'),
+            aiFullResponse: document.getElementById('aiFullResponse'),
+            loadingSpinner: document.getElementById('loadingSpinner'),
+            aiTagsDiv: document.getElementById('aiTags'),
+            takeScreenshotBtn: document.getElementById('takeScreenshotBtn'),
+            startTimerBtn: document.getElementById('startTimerBtn'),
+            stopTimerBtn: document.getElementById('stopTimerBtn'),
+            refreshLatestBtn: document.getElementById('refreshLatestBtn'),
+            openHistoryBtn: document.getElementById('openHistoryBtn'),
+            historyPanel: document.getElementById('historyPanel'),
+            closeHistoryBtn: document.getElementById('closeHistoryBtn'),
+            historyList: document.getElementById('historyList'),
+            historyOverlay: document.getElementById('historyOverlay'),
+            followUpContainer: document.getElementById('followUpContainer'),
+            followUpInput: document.getElementById('followUpInput'),
+            sendFollowUpBtn: document.getElementById('sendFollowUpBtn'),
+            conversationContainer: document.getElementById('conversationContainer'),
+            conversationHistory: document.getElementById('conversationHistory'),
+            quickActionsContainer: document.getElementById('quickActionsContainer'),
+            copyResponseBtn: document.getElementById('copyResponseBtn'),
+            clearConversationBtn: document.getElementById('clearConversationBtn'),
+            multiSnapPreview: document.getElementById('multiSnapPreview'),
+            startMultiSnapBtn: document.getElementById('startMultiSnapBtn'),
+            snapNextSectionBtn: document.getElementById('snapNextSectionBtn'),
+            processMultiSnapBtn: document.getElementById('processMultiSnapBtn'),
+            snapCountSpan: document.getElementById('snapCount'),
+            fullscreenBtn: document.getElementById('fullscreenBtn'),
+            pullToRefresh: document.getElementById('pullToRefresh'),
+            swipeIndicator: document.getElementById('swipeIndicator'),
+            connectionStatus: document.getElementById('connectionStatus'),
+            stickyHeader: document.getElementById('stickyHeader')
+        };
+
+        // Mobile optimizations
+        function initMobileOptimizations() {
+            // Hide swipe indicator after 5 seconds
+            setTimeout(() => {
+                if (elements.swipeIndicator) {
+                    elements.swipeIndicator.style.display = 'none';
+                }
+            }, 5000);
+            
+            // Prevent zoom on double tap
+            let lastTouchEnd = 0;
+            document.addEventListener('touchend', function(event) {
+                const now = Date.now();
+                if (now - lastTouchEnd <= 300) {
+                    event.preventDefault();
+                }
+                lastTouchEnd = now;
+            }, false);
+            
+            // Setup pull to refresh
+            setupPullToRefresh();
+            
+            // Setup swipe gestures
+            setupSwipeGestures();
+            
+            // Monitor connection
+            monitorConnection();
+        }
+
+        // Pull to refresh
+        function setupPullToRefresh() {
+            let startY = 0;
+            let currentY = 0;
+            
+            elements.mainScrollArea.addEventListener('touchstart', (e) => {
+                if (elements.mainScrollArea.scrollTop === 0) {
+                    startY = e.touches[0].pageY;
+                }
+            });
+            
+            elements.mainScrollArea.addEventListener('touchmove', (e) => {
+                if (elements.mainScrollArea.scrollTop === 0) {
+                    currentY = e.touches[0].pageY;
+                    const diff = currentY - startY;
+                    
+                    if (diff > 0 && diff < 100) {
+                        elements.pullToRefresh.classList.add('visible');
+                        elements.pullToRefresh.textContent = '↓ Pull to refresh';
+                    } else if (diff >= 100) {
+                        elements.pullToRefresh.textContent = '↓ Release to refresh';
+                    }
+                }
+            });
+            
+            elements.mainScrollArea.addEventListener('touchend', () => {
+                const diff = currentY - startY;
+                if (diff >= 100) {
+                    fetchLatestAIResponse();
+                    hapticFeedback();
+                }
+                elements.pullToRefresh.classList.remove('visible');
+                startY = 0;
+                currentY = 0;
+            });
+        }
+
+        // Swipe gestures for history
+        function setupSwipeGestures() {
+            let touchStartX = 0;
+            let touchEndX = 0;
+            
+            document.addEventListener('touchstart', e => {
+                touchStartX = e.changedTouches[0].screenX;
+            });
+            
+            document.addEventListener('touchend', e => {
+                touchEndX = e.changedTouches[0].screenX;
+                handleSwipe();
+            });
+            
+            function handleSwipe() {
+                const swipeThreshold = 100;
+                const diff = touchStartX - touchEndX;
+                
+                // Swipe left to open history
+                if (diff > swipeThreshold && window.innerWidth < 768) {
+                    openHistory();
+                }
+                
+                // Swipe right to close history
+                if (diff < -swipeThreshold && window.innerWidth < 768) {
+                    closeHistory();
+                }
+            }
+        }
+
+        // Monitor connection status
+        function monitorConnection() {
+            window.addEventListener('online', () => {
+                elements.connectionStatus.classList.remove('offline');
+            });
+            
+            window.addEventListener('offline', () => {
+                elements.connectionStatus.classList.add('offline');
+            });
+        }
+
+        // Haptic feedback (if supported)
+        function hapticFeedback() {
+            if (navigator.vibrate) {
+                navigator.vibrate(10);
+            }
+        }
 
         // Show/hide loading spinner
         function showLoading() {
-            aiResponseDiv.classList.add('hidden');
-            loadingSpinner.classList.remove('hidden', 'flex');
-            loadingSpinner.classList.add('flex');
+            elements.aiResponseDiv.classList.add('hidden');
+            elements.loadingSpinner.classList.remove('hidden');
+            elements.loadingSpinner.classList.add('flex');
         }
 
         function hideLoading() {
-            aiResponseDiv.classList.remove('hidden');
-            loadingSpinner.classList.add('hidden');
-            loadingSpinner.classList.remove('flex');
+            elements.aiResponseDiv.classList.remove('hidden');
+            elements.loadingSpinner.classList.add('hidden');
+            elements.loadingSpinner.classList.remove('flex');
         }
 
-        // Function to display tags
+        // Display tags
         function displayTags(tags) {
-            aiTagsDiv.innerHTML = '';
+            elements.aiTagsDiv.innerHTML = '';
             tags.forEach(tag => {
                 const span = document.createElement('span');
-                span.className = 'bg-blue-200 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded-full';
+                span.className = 'bg-blue-200 text-blue-800 text-xs font-bold px-3 py-1 rounded-full';
                 span.textContent = tag;
-                aiTagsDiv.appendChild(span);
+                elements.aiTagsDiv.appendChild(span);
             });
+        }
+
+        // Display conversation history
+        function displayConversations(conversations) {
+            elements.conversationHistory.innerHTML = '';
+            if (conversations && conversations.length > 0) {
+                elements.conversationContainer.classList.remove('hidden');
+                conversations.forEach(conv => {
+                    const messageDiv = document.createElement('div');
+                    messageDiv.className = 'chat-message';
+                    
+                    if (conv.role === 'user') {
+                        messageDiv.innerHTML = `
+                            <div class="bg-blue-50 p-3 rounded-lg">
+                                <p class="text-xs text-blue-600 font-bold mb-1">You:</p>
+                                <p class="text-sm text-gray-800 leading-relaxed">${escapeHtml(conv.message)}</p>
+                            </div>
+                        `;
+                    } else {
+                        messageDiv.innerHTML = `
+                            <div class="bg-gray-50 p-3 rounded-lg">
+                                <p class="text-xs text-gray-600 font-bold mb-1">AI:</p>
+                                <pre class="text-sm text-gray-800 whitespace-pre-wrap font-mono leading-relaxed">${escapeHtml(conv.message)}</pre>
+                            </div>
+                        `;
+                    }
+                    elements.conversationHistory.appendChild(messageDiv);
+                });
+                elements.conversationHistory.scrollTop = elements.conversationHistory.scrollHeight;
+            } else {
+                elements.conversationContainer.classList.add('hidden');
+            }
+        }
+
+        // Helper function to escape HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
         }
 
         // Fetch and display latest AI response
@@ -129,46 +641,165 @@
                 const response = await fetch('/ai');
                 const data = await response.json();
                 if (data.output) {
-                    aiTimestamp.textContent = data.timestamp ? new Date(data.timestamp).toLocaleString() : 'N/A';
-                    aiSummary.textContent = data.summary || 'No summary available.';
-                    aiFullResponse.textContent = data.output;
+                    elements.aiTimestamp.textContent = data.timestamp ? new Date(data.timestamp).toLocaleString() : 'N/A';
+                    elements.aiSummary.textContent = data.summary || 'No summary available.';
+                    elements.aiFullResponse.textContent = data.output;
                     displayTags(data.tags || []);
+                    
+                    currentImageHash = data.image_hash || '';
+                    displayConversations(data.conversations || []);
+                    
+                    if (currentImageHash) {
+                        elements.followUpContainer.classList.remove('hidden');
+                        elements.quickActionsContainer.classList.remove('hidden');
+                    } else {
+                        elements.followUpContainer.classList.add('hidden');
+                        elements.quickActionsContainer.classList.add('hidden');
+                    }
                 } else {
-                    aiFullResponse.textContent = data.error || 'Error: No AI response.';
+                    elements.aiFullResponse.textContent = data.error || 'Error: No AI response.';
                     displayTags([]);
+                    elements.followUpContainer.classList.add('hidden');
+                    elements.quickActionsContainer.classList.add('hidden');
                 }
             } catch (error) {
                 console.error('Error fetching latest AI response:', error);
-                aiFullResponse.textContent = 'Error fetching latest AI response.';
+                elements.aiFullResponse.textContent = 'Error fetching latest AI response.';
                 displayTags([]);
+                elements.followUpContainer.classList.add('hidden');
+                elements.quickActionsContainer.classList.add('hidden');
             } finally {
                 hideLoading();
             }
         }
 
-        // Take screenshot on demand
-        takeScreenshotBtn.addEventListener('click', async () => {
+        // Send follow-up question
+        async function sendFollowUpQuestion(question) {
+            if (!question.trim() || !currentImageHash) {
+                return;
+            }
+
+            hapticFeedback();
+            
+            // Add user message to conversation immediately
+            const userMessageDiv = document.createElement('div');
+            userMessageDiv.className = 'chat-message';
+            userMessageDiv.innerHTML = `
+                <div class="bg-blue-50 p-3 rounded-lg">
+                    <p class="text-xs text-blue-600 font-bold mb-1">You:</p>
+                    <p class="text-sm text-gray-800 leading-relaxed">${escapeHtml(question)}</p>
+                </div>
+            `;
+            elements.conversationHistory.appendChild(userMessageDiv);
+            elements.conversationContainer.classList.remove('hidden');
+            elements.conversationHistory.scrollTop = elements.conversationHistory.scrollHeight;
+
+            elements.followUpInput.value = '';
+            elements.followUpInput.blur(); // Hide mobile keyboard
+            showLoading();
+
+            try {
+                const response = await fetch('/ask_followup', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        question: question, 
+                        image_hash: currentImageHash 
+                    })
+                });
+                const data = await response.json();
+
+                if (data.response) {
+                    const aiMessageDiv = document.createElement('div');
+                    aiMessageDiv.className = 'chat-message';
+                    aiMessageDiv.innerHTML = `
+                        <div class="bg-gray-50 p-3 rounded-lg">
+                            <p class="text-xs text-gray-600 font-bold mb-1">AI:</p>
+                            <pre class="text-sm text-gray-800 whitespace-pre-wrap font-mono leading-relaxed">${escapeHtml(data.response)}</pre>
+                        </div>
+                    `;
+                    elements.conversationHistory.appendChild(aiMessageDiv);
+                    elements.conversationHistory.scrollTop = elements.conversationHistory.scrollHeight;
+                    hapticFeedback();
+                } else if (data.error) {
+                    alert('Error: ' + data.error);
+                }
+            } catch (error) {
+                console.error('Error sending follow-up question:', error);
+                alert('Error sending follow-up question.');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // Event Listeners
+        elements.sendFollowUpBtn.addEventListener('click', () => {
+            sendFollowUpQuestion(elements.followUpInput.value);
+        });
+
+        elements.followUpInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                sendFollowUpQuestion(elements.followUpInput.value);
+            }
+        });
+
+        // Quick action buttons
+        document.querySelectorAll('.quick-action-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                hapticFeedback();
+                const question = btn.getAttribute('data-question');
+                sendFollowUpQuestion(question);
+            });
+        });
+
+        // Copy to clipboard
+        elements.copyResponseBtn.addEventListener('click', () => {
+            const textToCopy = elements.aiFullResponse.textContent;
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                elements.copyResponseBtn.textContent = '✅';
+                hapticFeedback();
+                setTimeout(() => {
+                    elements.copyResponseBtn.textContent = '📋';
+                }, 2000);
+            }).catch(err => {
+                console.error('Failed to copy:', err);
+            });
+        });
+
+        // Clear conversation
+        elements.clearConversationBtn.addEventListener('click', () => {
+            if (confirm('Clear conversation history for this screenshot?')) {
+                elements.conversationHistory.innerHTML = '';
+                elements.conversationContainer.classList.add('hidden');
+                hapticFeedback();
+            }
+        });
+
+        // Take screenshot
+        elements.takeScreenshotBtn.addEventListener('click', async () => {
+            hapticFeedback();
             showLoading();
             try {
                 const response = await fetch('/screenshot', { method: 'POST' });
                 const data = await response.json();
-                console.log(data);
                 if (data.message) {
-                    await fetchLatestAIResponse(); // Refresh AI response after taking screenshot
-                    await fetchHistory(); // Refresh history as well
+                    await fetchLatestAIResponse();
+                    await fetchHistory();
                 } else {
-                    aiFullResponse.textContent = data.error || 'Error taking screenshot.';
+                    elements.aiFullResponse.textContent = data.error || 'Error taking screenshot.';
                 }
             } catch (error) {
                 console.error('Error taking screenshot:', error);
-                aiFullResponse.textContent = 'Error taking screenshot.';
+                elements.aiFullResponse.textContent = 'Error taking screenshot.';
             } finally {
                 hideLoading();
             }
         });
 
-        // Start screenshot loop
-        startTimerBtn.addEventListener('click', async () => {
+        // Timer controls
+        elements.startTimerBtn.addEventListener('click', async () => {
+            hapticFeedback();
             try {
                 const response = await fetch('/start_screenshot_loop', { method: 'POST' });
                 const data = await response.json();
@@ -179,8 +810,8 @@
             }
         });
 
-        // Stop screenshot loop
-        stopTimerBtn.addEventListener('click', async () => {
+        elements.stopTimerBtn.addEventListener('click', async () => {
+            hapticFeedback();
             try {
                 const response = await fetch('/stop_screenshot_loop', { method: 'POST' });
                 const data = await response.json();
@@ -191,54 +822,66 @@
             }
         });
 
-        // Refresh latest AI response
-        refreshLatestBtn.addEventListener('click', fetchLatestAIResponse);
-
-        // Toggle history panel for mobile
-        openHistoryBtn.addEventListener('click', () => {
-            historyPanel.classList.remove('translate-x-full');
-            historyOverlay.classList.remove('opacity-0', 'pointer-events-none');
-            historyOverlay.classList.add('opacity-50');
-            mainContent.classList.add('md:mr-80', 'mr-64'); // Adjust main content for sidebar
+        // Refresh
+        elements.refreshLatestBtn.addEventListener('click', () => {
+            hapticFeedback();
+            fetchLatestAIResponse();
         });
 
-        closeHistoryBtn.addEventListener('click', () => {
-            historyPanel.classList.add('translate-x-full');
-            historyOverlay.classList.add('opacity-0', 'pointer-events-none');
-            historyOverlay.classList.remove('opacity-50');
-            mainContent.classList.remove('md:mr-80', 'mr-64'); // Reset main content
-        });
+        // History panel controls
+        function openHistory() {
+            elements.historyPanel.classList.remove('translate-x-full');
+            elements.historyOverlay.classList.remove('opacity-0', 'pointer-events-none');
+            elements.historyOverlay.classList.add('opacity-50');
+            hapticFeedback();
+        }
 
-        historyOverlay.addEventListener('click', () => {
-            closeHistoryBtn.click(); // Close history when overlay is clicked
+        function closeHistory() {
+            elements.historyPanel.classList.add('translate-x-full');
+            elements.historyOverlay.classList.add('opacity-0', 'pointer-events-none');
+            elements.historyOverlay.classList.remove('opacity-50');
+            hapticFeedback();
+        }
+
+        elements.openHistoryBtn.addEventListener('click', openHistory);
+        elements.closeHistoryBtn.addEventListener('click', closeHistory);
+        elements.historyOverlay.addEventListener('click', closeHistory);
+
+        // Fullscreen mode
+        elements.fullscreenBtn.addEventListener('click', () => {
+            isFullscreen = !isFullscreen;
+            document.body.classList.toggle('fullscreen-mode', isFullscreen);
+            elements.fullscreenBtn.textContent = isFullscreen ? '📱' : '📱';
+            hapticFeedback();
         });
 
         // Multi-snap functionality
-        startMultiSnapBtn.addEventListener('click', () => {
+        elements.startMultiSnapBtn.addEventListener('click', () => {
             multiSnapMode = true;
             snappedImages = [];
-            snapCountSpan.textContent = '0';
-            multiSnapPreview.innerHTML = '';
-            multiSnapPreview.classList.remove('hidden');
-            snapNextSectionBtn.classList.remove('hidden');
-            processMultiSnapBtn.classList.remove('hidden');
-            startMultiSnapBtn.classList.add('hidden');
-            aiResponseDiv.classList.add('hidden'); // Hide AI response while snapping
+            elements.snapCountSpan.textContent = '0';
+            elements.multiSnapPreview.innerHTML = '';
+            elements.multiSnapPreview.classList.remove('hidden');
+            elements.snapNextSectionBtn.classList.remove('hidden');
+            elements.processMultiSnapBtn.classList.remove('hidden');
+            elements.startMultiSnapBtn.classList.add('hidden');
+            elements.aiResponseDiv.classList.add('hidden');
+            hapticFeedback();
         });
 
-        snapNextSectionBtn.addEventListener('click', async () => {
-            showLoading(); // Show loading for each snap
+        elements.snapNextSectionBtn.addEventListener('click', async () => {
+            hapticFeedback();
+            showLoading();
             try {
                 const response = await fetch('/screenshot', { method: 'POST' });
                 const data = await response.json();
                 if (data.filepath) {
                     snappedImages.push(data.filepath);
-                    snapCountSpan.textContent = snappedImages.length;
-                    // Add a preview of the snapped image
+                    elements.snapCountSpan.textContent = snappedImages.length;
                     const img = document.createElement('img');
-                    img.src = `/latest.png?t=${new Date().getTime()}`; // Use latest.png with timestamp to force refresh
+                    img.src = `/latest.png?t=${new Date().getTime()}`;
                     img.className = 'w-full h-auto object-cover rounded-md shadow';
-                    multiSnapPreview.appendChild(img);
+                    elements.multiSnapPreview.appendChild(img);
                 } else {
                     alert(data.error || 'Error snapping image.');
                 }
@@ -250,12 +893,13 @@
             }
         });
 
-        processMultiSnapBtn.addEventListener('click', async () => {
+        elements.processMultiSnapBtn.addEventListener('click', async () => {
             if (snappedImages.length === 0) {
                 alert('Please snap at least one image.');
                 return;
             }
 
+            hapticFeedback();
             showLoading();
             try {
                 const response = await fetch('/process_multi_snap', {
@@ -265,24 +909,23 @@
                 });
                 const data = await response.json();
                 if (data.output) {
-                    await fetchLatestAIResponse(); // Refresh AI response with multi-snap result
+                    await fetchLatestAIResponse();
                     await fetchHistory();
                 } else {
-                    aiFullResponse.textContent = data.error || 'Error processing multi-snap.';
+                    elements.aiFullResponse.textContent = data.error || 'Error processing multi-snap.';
                 }
             } catch (error) {
                 console.error('Error processing multi-snap:', error);
-                aiFullResponse.textContent = 'Error processing multi-snap.';
+                elements.aiFullResponse.textContent = 'Error processing multi-snap.';
             } finally {
                 hideLoading();
-                // Reset multi-snap mode
                 multiSnapMode = false;
                 snappedImages = [];
-                multiSnapPreview.classList.add('hidden');
-                snapNextSectionBtn.classList.add('hidden');
-                processMultiSnapBtn.classList.add('hidden');
-                startMultiSnapBtn.classList.remove('hidden');
-                aiResponseDiv.classList.remove('hidden');
+                elements.multiSnapPreview.classList.add('hidden');
+                elements.snapNextSectionBtn.classList.add('hidden');
+                elements.processMultiSnapBtn.classList.add('hidden');
+                elements.startMultiSnapBtn.classList.remove('hidden');
+                elements.aiResponseDiv.classList.remove('hidden');
             }
         });
 
@@ -291,53 +934,53 @@
             try {
                 const response = await fetch('/history');
                 const history = await response.json();
-                historyList.innerHTML = '';
+                elements.historyList.innerHTML = '';
                 history.forEach(entry => {
                     const li = document.createElement('li');
-                    li.className = 'bg-gray-700 p-3 rounded-md shadow-sm cursor-pointer hover:bg-gray-600 transition duration-300';
-                    const tagsHtml = entry.tags.map(tag => `<span class="bg-blue-300 text-blue-900 text-xs font-semibold px-2 py-0.5 rounded-full">${tag}</span>`).join(' ');
+                    li.className = 'bg-gray-700 p-3 rounded-lg shadow-sm cursor-pointer hover:bg-gray-600 transition duration-200 active:bg-gray-500';
+                    const tagsHtml = (entry.tags || []).map(tag => `<span class="bg-blue-300 text-blue-900 text-xs font-bold px-2 py-1 rounded-full">${tag}</span>`).join(' ');
+                    const convCount = entry.conversations ? entry.conversations.length / 2 : 0;
+                    const convBadge = convCount > 0 ? `<span class="ml-2 bg-green-400 text-green-900 text-xs font-bold px-2 py-1 rounded-full">💬 ${convCount}</span>` : '';
                     li.innerHTML = `
-                        <p class="text-sm text-gray-400">${new Date(entry.timestamp).toLocaleString()}</p>
-                        <div class="flex flex-wrap gap-2 mb-1">${tagsHtml}</div>
-                        <p class="font-medium">${entry.summary}</p>
+                        <p class="text-xs text-gray-400 mb-1">${new Date(entry.timestamp).toLocaleString()}</p>
+                        <div class="flex flex-wrap gap-2 mb-2">${tagsHtml}${convBadge}</div>
+                        <p class="font-semibold text-sm leading-relaxed">${entry.summary}</p>
                     `;
                     li.addEventListener('click', () => {
-                        // Display full response when clicked
-                        aiTimestamp.textContent = new Date(entry.timestamp).toLocaleString();
-                        aiSummary.textContent = entry.summary;
-                        aiFullResponse.textContent = entry.ai_response;
+                        elements.aiTimestamp.textContent = new Date(entry.timestamp).toLocaleString();
+                        elements.aiSummary.textContent = entry.summary;
+                        elements.aiFullResponse.textContent = entry.ai_response;
                         displayTags(entry.tags || []);
-                        // Hide history panel on mobile after selection
-                        if (window.innerWidth < 768) {
-                            closeHistoryBtn.click(); // Use click to also hide overlay
+                        currentImageHash = entry.image_hash;
+                        displayConversations(entry.conversations || []);
+                        
+                        if (currentImageHash) {
+                            elements.followUpContainer.classList.remove('hidden');
+                            elements.quickActionsContainer.classList.remove('hidden');
                         }
+                        
+                        closeHistory();
+                        elements.mainScrollArea.scrollTop = 0;
+                        hapticFeedback();
                     });
-                    historyList.prepend(li); // Add newest first
+                    elements.historyList.prepend(li);
                 });
             } catch (error) {
                 console.error('Error fetching history:', error);
-                historyList.innerHTML = '<li class="text-red-400">Error loading history.</li>';
+                elements.historyList.innerHTML = '<li class="text-red-400 p-3">Error loading history.</li>';
             }
         }
 
-        // Initial load
+        // Initialize
+        initMobileOptimizations();
         fetchLatestAIResponse();
         fetchHistory();
-        // Optional: Auto-refresh latest AI response every 20 seconds
-        // setInterval(fetchLatestAIResponse, 20000);
 
-        // Handle history panel visibility on resize (for desktop view)
+        // Handle responsive behavior
         window.addEventListener('resize', () => {
             if (window.innerWidth >= 768) {
-                historyPanel.classList.remove('translate-x-full');
-                historyOverlay.classList.add('opacity-0', 'pointer-events-none');
-                historyOverlay.classList.remove('opacity-50');
-                mainContent.classList.remove('mr-64'); // Only remove mobile margin
-            } else {
-                if (!historyPanel.classList.contains('translate-x-full')) {
-                    // If history is open on mobile, adjust main content
-                    mainContent.classList.add('mr-64');
-                }
+                elements.historyPanel.classList.remove('translate-x-full');
+                elements.historyOverlay.classList.add('opacity-0', 'pointer-events-none');
             }
         });
     </script>

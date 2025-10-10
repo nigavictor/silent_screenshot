@@ -124,6 +124,104 @@ class AIAptitudeSolver:
             print("❌ Replicate call failed:", e)
             return f"Error: {e}"
 
+    def ask_followup(self, image_hash: str, question: str) -> dict:
+        """Ask a follow-up question about a previously analyzed screenshot."""
+        # Find the history entry for this image
+        history_entry = None
+        for entry in self.history:
+            if entry["image_hash"] == image_hash:
+                history_entry = entry
+                break
+        
+        if not history_entry:
+            return {"error": "Screenshot not found in history"}
+        
+        # Get the image path and load it
+        image_path = history_entry["screenshot_path"]
+        if not Path(image_path).exists():
+            return {"error": "Screenshot file not found"}
+        
+        # Convert image to base64
+        with open(image_path, "rb") as f:
+            image_bytes = f.read()
+        image_b64 = base64.b64encode(image_bytes).decode()
+        image_data_url = f"data:image/png;base64,{image_b64}"
+        
+        # Build conversation context
+        conversations = history_entry.get("conversations", [])
+        context_messages = []
+        
+        # Add the original AI response as context
+        context_messages.append(f"Original analysis: {history_entry['ai_response']}")
+        
+        # Add previous conversations
+        for conv in conversations:
+            if conv["role"] == "user":
+                context_messages.append(f"User asked: {conv['message']}")
+            else:
+                context_messages.append(f"Assistant responded: {conv['message']}")
+        
+        # Build the prompt with context
+        context_text = "\n".join(context_messages) if context_messages else "No previous conversation."
+        
+        prompt = (
+            f"You are continuing a conversation about this image. Here's the context:\n\n"
+            f"{context_text}\n\n"
+            f"The user now asks: {question}\n\n"
+            f"Please provide a helpful, concise response based on the image and conversation context. "
+            f"If the question is about clarification, simplification, examples, or deeper explanation, focus on that aspect."
+        )
+        
+        input_data = {
+            "prompt": prompt,
+            "image_input": [image_data_url],
+            "system_prompt": "You are a helpful test prep and coding interview tutor having a conversation with a student."
+        }
+        
+        print(f"🚀 Sending follow-up question to Replicate...")
+        try:
+            prediction = replicate.run(self.model, input=input_data, timeout=REPLICATE_TIMEOUT)
+            # Handle prediction being a list of strings
+            if isinstance(prediction, list):
+                response = "".join(prediction).strip()
+            else:
+                response = prediction.strip()
+            print("✅ Follow-up response received")
+            
+            # Add this conversation to the history entry
+            timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+            if "conversations" not in history_entry:
+                history_entry["conversations"] = []
+            
+            history_entry["conversations"].append({
+                "role": "user",
+                "message": question,
+                "timestamp": timestamp
+            })
+            history_entry["conversations"].append({
+                "role": "assistant",
+                "message": response,
+                "timestamp": timestamp
+            })
+            
+            # Update the history file (rewrite entire file)
+            self._update_history_file()
+            
+            return {
+                "response": response,
+                "timestamp": timestamp,
+                "conversation_history": history_entry["conversations"]
+            }
+        except Exception as e:
+            print("❌ Follow-up call failed:", e)
+            return {"error": f"Error: {e}"}
+    
+    def _update_history_file(self):
+        """Rewrite the entire history file with current in-memory history."""
+        with open(HISTORY_FILE, "w") as f:
+            for entry in self.history:
+                f.write(json.dumps(entry) + "\n")
+
 # === Utility: get latest image ===
 def latest_image_path():
     files = sorted(SNAPS_DIR.glob("*.png"), key=lambda p: p.stat().st_mtime)
@@ -161,15 +259,17 @@ def get_ai_output():
                 "output": history_entry["ai_response"],
                 "timestamp": history_entry["timestamp"],
                 "summary": history_entry["summary"],
-                "tags": history_entry.get("tags", [])
+                "tags": history_entry.get("tags", []),
+                "image_hash": latest_hash,
+                "conversations": history_entry.get("conversations", [])
             }
         else:
             # This case should ideally not happen if run_ocr_model always adds to history
-            return {"output": result, "timestamp": "N/A", "summary": "N/A", "tags": []}
+            return {"output": result, "timestamp": "N/A", "summary": "N/A", "tags": [], "image_hash": latest_hash, "conversations": []}
     except Exception as e:
         result = f"Error: {e}"
 
-    return {"output": result, "timestamp": "N/A", "summary": "N/A", "tags": []}
+    return {"output": result, "timestamp": "N/A", "summary": "N/A", "tags": [], "image_hash": "", "conversations": []}
 
 # === Route: Take On-Demand Screenshot ===
 @app.post("/screenshot")
@@ -210,6 +310,11 @@ async def stop_screenshot_loop():
 class MultiSnapRequest(BaseModel):
     image_paths: List[str]
 
+# Pydantic model for follow-up question request
+class FollowUpRequest(BaseModel):
+    question: str
+    image_hash: str
+
 # === Route: Process Multi-Snap ===
 @app.post("/process_multi_snap")
 async def process_multi_snap(request: MultiSnapRequest):
@@ -245,3 +350,30 @@ async def process_multi_snap(request: MultiSnapRequest):
 @app.get("/history")
 async def get_history():
     return JSONResponse(load_history())
+
+# === Route: Ask Follow-up Question ===
+@app.post("/ask_followup")
+async def ask_followup(request: FollowUpRequest):
+    if not request.question or not request.question.strip():
+        return JSONResponse({"error": "Question cannot be empty"}, status_code=400)
+    
+    solver = AIAptitudeSolver()
+    result = solver.ask_followup(request.image_hash, request.question)
+    
+    if "error" in result:
+        return JSONResponse({"error": result["error"]}, status_code=400)
+    
+    return JSONResponse(result)
+
+# === Route: Get Conversations for a Specific Screenshot ===
+@app.get("/conversations/{image_hash}")
+async def get_conversations(image_hash: str):
+    history = load_history()
+    for entry in history:
+        if entry["image_hash"] == image_hash:
+            return JSONResponse({
+                "conversations": entry.get("conversations", []),
+                "summary": entry.get("summary", ""),
+                "timestamp": entry.get("timestamp", "")
+            })
+    return JSONResponse({"error": "Screenshot not found"}, status_code=404)

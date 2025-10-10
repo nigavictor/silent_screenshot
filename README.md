@@ -9,6 +9,11 @@ This app silently captures screenshots on Ubuntu (X11) and sends them to Replica
 - History and deduplication
 - Multi-snap (scrolling screenshot) functionality
 - Mobile-friendly web interface
+- **🆕 Context-aware follow-up questions** - Ask clarifying questions with full context
+- **🆕 Quick action buttons** - Pre-configured questions for common interview scenarios
+- **🆕 Conversation history** - Full dialogue tracking per screenshot
+- **🆕 Keyboard shortcuts** - Fast workflow with `Ctrl+Space`, `Ctrl+Enter`
+- **🆕 Copy to clipboard** - Quick copy of AI responses
 
 ## Setup and Running the Application
 
@@ -71,4 +76,62 @@ Use the buttons in the web interface:
 *   **"Stop Timer"**: Terminates the background screenshot task.
 
 Enjoy your AI Silent Screenshot Assistant!
+
+## 🎯 Interview Mode Features
+
+The app now includes powerful features specifically designed for interview scenarios! See [INTERVIEW_MODE.md](INTERVIEW_MODE.md) for detailed guide.
+
+## 📱 Mobile Access (Recommended for Interviews!)
+
+Access the app from your phone over your local network for a hands-free interview experience!
+
+### Quick Mobile Setup:
+```bash
+./mobile_setup.sh
+```
+
+This script will:
+- ✅ Find your computer's IP address
+- ✅ Check firewall settings
+- ✅ Start the server
+- ✅ Show connection URL for your phone
+
+**Or manually:**
+1. Find your IP: `hostname -I | awk '{print $1}'`
+2. Start server: `uvicorn ai_viewer:app --host 0.0.0.0 --port 8080 --reload`
+3. On phone: Open `http://YOUR_IP:8080`
+
+**Mobile Features:**
+- 📱 Touch-optimized interface (48px buttons)
+- 👆 Pull-to-refresh gesture
+- ◀️▶️ Swipe gestures for history
+- 📌 Sticky Quick Action buttons
+- ⚡ Haptic feedback
+- 🔌 Connection status indicator
+- 📵 No-zoom design for better UX
+
+See [MOBILE_GUIDE.md](MOBILE_GUIDE.md) for complete mobile setup and usage guide.
+
+### Quick Start for Interviews:
+
+1. **Take a screenshot** of interview question/code
+2. **Review AI analysis** - Get instant explanation
+3. **Click Quick Action buttons** for common questions:
+   - 🔍 Explain Simpler
+   - 💡 Show Example  
+   - ⏱️ Analyze Complexity
+   - 🐛 Edge Cases
+   - 📝 Step-by-Step
+   - 🎯 Best Practice
+4. **Ask follow-up questions** - Maintains full context of conversation
+5. **Use keyboard shortcuts**:
+   - `Ctrl+Space` - Quick screenshot
+   - `Ctrl+Enter` - Send follow-up question
+
+### Testing the New Features:
+
+```bash
+# Run the test script to verify everything works
+python test_features.py
+```
 
