@@ -1,0 +1,114 @@
+# Victor Niga - Data Engineer, ML Engineer & AI Specialist
+
+## Contact
+Email: nigavictor@gmail.com | Phone: +254 720 316 365
+Location: Kisumu, Kenya
+LinkedIn: https://www.linkedin.com/in/victor-niga-424a5738
+
+## Professional Summary
+Results-driven Data Engineer, Machine Learning Engineer, and AI Specialist with 10+ years of experience in building scalable data infrastructure, deploying machine learning models, and leveraging cloud-native technologies. Proven expertise in developing NLP solutions using large language models (LLMs), designing end-to-end ETL pipelines, and transforming complex datasets into actionable insights. Adept in AWS, Azure, Apache Spark, Kafka, Hadoop, Hive, and Power BI.
+
+## Technical Skills
+
+### Languages, Databases & Tools
+Python, R, SQL, NoSQL, Pandas, NumPy, Scikit-learn, PySpark, Git
+
+### Big Data & Cloud
+- Apache Spark, Hadoop (HDFS), Hive, Kafka
+- AWS: Glue, S3, Lambda, Athena, Redshift
+- Azure: Data Factory, Synapse, Databricks
+- Microsoft Fabric, Docker
+
+### Visualization & Reporting
+Power BI, Tableau, Alteryx, Excel, PowerPoint, Matplotlib, Seaborn
+
+### ML & AI
+- Machine Learning Models, LLMs, Natural Language Processing (NLP)
+- Predictive Analytics, MLOps
+- Algorithms: k-NN, SVM, Naive Bayes, Decision Forest, Random Forest, Neural Networks, Regression, Deep Learning, CNN
+
+### ETL & Data Engineering
+Data Pipelines, Data Warehousing, Real-Time Streaming, Batch Processing, Data Modelling, Data Architecture
+
+### Statistical Skills
+Multivariate Analysis, ANOVA, Linear Algebra, Factor Analysis, PCA
+
+## Professional Experience
+
+### County Government of Homa Bay - Data Insights Analyst
+Nov 2022 – Present | Homa Bay, Kenya
+
+**Key Achievements:**
+- Spearheaded AI-powered performance dashboards for Revenue Department, improving decision-making and transparency through automated KPI tracking
+- Designed and deployed ML models in Python and R analyzing large-scale administrative data, driving improvements in revenue forecasting
+- Developed serverless ETL pipelines using AWS Glue, Lambda (Python), and S3, automating data ingestion and transformation
+- Leveraged Amazon Athena and Apache Hive for scalable SQL-based querying over semi-structured data (Parquet, CSV)
+- Orchestrated real-time data streaming using Apache Kafka for timely alerts and operational responses
+- Built interactive, role-based Power BI dashboards for departmental heads to monitor KPIs
+- Led data integration across silos with best practices in data cleaning, wrangling, and statistical modeling
+- Provided technical advisory to executive leadership on cloud analytics strategies, data security, and AI/ML adoption in AWS
+- Mentored junior analysts in Big Data tools, statistical modeling, and AWS architecture design
+
+**Technologies:** AWS (Glue, Lambda, S3, Athena), Apache Kafka, Apache Hive, Python, R, Power BI, Parquet, SQL
+
+### Smart Data Learning - ML, Big Data, and Advanced Analytics Engineer
+Jan 2020 – Present | Nairobi County, Kenya
+
+**Key Achievements:**
+- Led design and deployment of AI-driven performance dashboards for Revenue Department
+- Developed and productionized ML models using Python and R for predictive insights and revenue optimization
+- Engineered ETL pipelines using Apache Spark, Microsoft Fabric, and Azure Data Factory
+- Utilized Apache Hive and HDFS for scalable data warehousing and batch processing
+- Integrated Apache Kafka for real-time streaming and event-driven processing
+- Created interactive Power BI dashboards delivering real-time insights to stakeholders
+- Led cross-functional data initiatives including data cleaning, transformation using SQL, Spark SQL, pandas
+- Provided technical mentorship on data literacy, ML workflows, and analytics tools
+
+**Technologies:** Apache Spark, Microsoft Fabric, Azure Data Factory, Apache Hive, HDFS, Apache Kafka, Power BI, Python, R, SQL
+
+### Angalabs Company Limited - Data Engineer
+Jun 2008 – Sep 2022 | Nairobi, Kenya
+
+**Key Achievements:**
+- Designed and deployed AI-powered workflow automation solutions using Python and SQL, achieving 30% efficiency improvement
+- Developed predictive analytics models for proactive decision-making and resource optimization
+- Engineered data pipelines and ETL processes for structured and unstructured data
+- Integrated AI/ML capabilities into enterprise data ecosystems
+- Led training sessions on AI tools, cloud platforms, and analytics-driven workflows
+- Designed system architectures and technical documentation for cloud migration and data governance
+- Utilized Apache Spark, SQL, Python to build automated data workflows
+- Created architectural blueprints aligning infrastructure with business priorities
+- Implemented role-based access control, encryption, and compliance protocols
+- Mentored teams on data engineering, cloud-native analytics, and AI deployment best practices
+
+**Technologies:** Python, SQL, Apache Spark, Cloud platforms, AI/ML tools
+
+## Education
+
+### KCA University
+**Master of Science in Data Science** (Ongoing)
+Sep 2024 – Apr 2026
+
+### Jomo Kenyatta University of Agriculture and Technology
+**Bachelor of Science in Mathematics and Computer Science**
+2005 – 2009
+
+### Maseno School
+**High School Diploma** – Mathematics and Statistics
+2000 – 2003
+
+## Certifications
+- Alteryx Foundational Micro-Credential
+- Master SQL for Data Science
+- Machine Learning A-Z (Python & R + ChatGPT Prize)
+- Data Intelligence, AI & Cloud Computing
+- Data Analytics & Machine Learning
+
+## Notable Achievements Summary
+- 10+ years experience in Data Engineering, ML, and AI
+- Built scalable ETL pipelines on AWS and Azure
+- Deployed ML models improving revenue forecasting and operational efficiency
+- Expert in Apache Spark, Kafka, Hadoop ecosystem
+- Strong experience with LLMs and NLP solutions
+- Proven track record in government and private sector
+- Technical leadership and mentorship across multiple organizations

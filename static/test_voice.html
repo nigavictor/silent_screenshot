@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Voice Recognition Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 10px;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        button.listening {
+            background: #f44336;
+            animation: pulse 1s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        #status {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 5px;
+            background: #e3f2fd;
+            min-height: 50px;
+        }
+        #result {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 5px;
+            background: #f1f8e9;
+            min-height: 50px;
+        }
+        .error {
+            background: #ffebee !important;
+            color: #c62828;
+        }
+        .success {
+            background: #e8f5e9 !important;
+            color: #2e7d32;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎤 Voice Recognition Test</h1>
+        
+        <div id="support-check">
+            <h3>Browser Support Check:</h3>
+            <p id="browser-info"></p>
+        </div>
+        
+        <hr>
+        
+        <h3>Test Microphone Access:</h3>
+        <button id="testMic">Test Microphone Permission</button>
+        <div id="mic-status"></div>
+        
+        <hr>
+        
+        <h3>Test Voice Recognition:</h3>
+        <button id="voiceBtn">🎤 Click to Start</button>
+        <div id="status">Status: Ready</div>
+        <div id="result">Transcription will appear here...</div>
+        
+        <hr>
+        
+        <h3>Instructions:</h3>
+        <ol>
+            <li>First, check if browser is supported (should show above)</li>
+            <li>Click "Test Microphone Permission" to grant access</li>
+            <li>Click "🎤 Click to Start" button</li>
+            <li>Speak clearly into your microphone</li>
+            <li>Wait 1-2 seconds of silence to auto-stop</li>
+            <li>Or click button again to stop manually</li>
+        </ol>
+    </div>
+
+    <script>
+        const voiceBtn = document.getElementById('voiceBtn');
+        const statusDiv = document.getElementById('status');
+        const resultDiv = document.getElementById('result');
+        const browserInfo = document.getElementById('browser-info');
+        const testMicBtn = document.getElementById('testMic');
+        const micStatus = document.getElementById('mic-status');
+        
+        let recognition = null;
+        let isListening = false;
+        
+        // Check browser support
+        function checkSupport() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            
+            if (!SpeechRecognition) {
+                browserInfo.innerHTML = '<span class="error">❌ Your browser does NOT support Web Speech API</span><br>' +
+                                       'Supported browsers: Chrome, Edge, Safari (iOS 15+)<br>' +
+                                       'NOT supported: Firefox (requires manual enabling)';
+                voiceBtn.disabled = true;
+                return false;
+            } else {
+                browserInfo.innerHTML = '<span class="success">✅ Your browser SUPPORTS Web Speech API!</span><br>' +
+                                       'You can use voice recognition.';
+                return true;
+            }
+        }
+        
+        // Test microphone permission
+        testMicBtn.addEventListener('click', async () => {
+            micStatus.innerHTML = 'Testing microphone access...';
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                micStatus.innerHTML = '<span class="success">✅ Microphone access GRANTED!</span><br>You can now use voice recognition.';
+                stream.getTracks().forEach(track => track.stop()); // Stop the stream
+            } catch (error) {
+                micStatus.innerHTML = '<span class="error">❌ Microphone access DENIED!</span><br>' +
+                                     'Error: ' + error.name + '<br>' +
+                                     'Please allow microphone access in your browser settings.';
+                console.error('Microphone error:', error);
+            }
+        });
+        
+        // Initialize voice recognition
+        function initVoice() {
+            if (!checkSupport()) {
+                return;
+            }
+            
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.lang = 'en-US';
+            
+            recognition.onstart = () => {
+                isListening = true;
+                voiceBtn.classList.add('listening');
+                voiceBtn.textContent = '🔴 Listening... (click to stop)';
+                statusDiv.textContent = 'Status: Listening... Speak now!';
+                statusDiv.className = '';
+                console.log('Voice recognition started');
+            };
+            
+            recognition.onend = () => {
+                isListening = false;
+                voiceBtn.classList.remove('listening');
+                voiceBtn.textContent = '🎤 Click to Start';
+                statusDiv.textContent = 'Status: Stopped';
+                console.log('Voice recognition ended');
+            };
+            
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                const confidence = event.results[0][0].confidence;
+                resultDiv.innerHTML = '<strong>You said:</strong> "' + transcript + '"<br>' +
+                                     '<small>Confidence: ' + (confidence * 100).toFixed(1) + '%</small>';
+                resultDiv.className = 'success';
+                statusDiv.textContent = 'Status: Success! Got transcription.';
+                statusDiv.className = 'success';
+                console.log('Transcript:', transcript);
+                console.log('Confidence:', confidence);
+            };
+            
+            recognition.onerror = (event) => {
+                console.error('Recognition error:', event.error);
+                statusDiv.textContent = 'Status: Error - ' + event.error;
+                statusDiv.className = 'error';
+                resultDiv.innerHTML = '<span class="error">Error: ' + event.error + '</span><br>';
+                
+                if (event.error === 'not-allowed') {
+                    resultDiv.innerHTML += 'Microphone access was blocked!<br>' +
+                                          '1. Click the lock icon in address bar<br>' +
+                                          '2. Allow microphone access<br>' +
+                                          '3. Refresh page and try again';
+                } else if (event.error === 'no-speech') {
+                    resultDiv.innerHTML += 'No speech detected. Try again and speak louder.';
+                } else if (event.error === 'network') {
+                    resultDiv.innerHTML += 'Network error. Check internet connection.';
+                }
+                
+                isListening = false;
+                voiceBtn.classList.remove('listening');
+                voiceBtn.textContent = '🎤 Click to Start';
+            };
+        }
+        
+        // Button click handler
+        voiceBtn.addEventListener('click', () => {
+            if (!recognition) {
+                resultDiv.innerHTML = '<span class="error">Voice recognition not initialized</span>';
+                return;
+            }
+            
+            if (isListening) {
+                recognition.stop();
+            } else {
+                try {
+                    recognition.start();
+                } catch (error) {
+                    console.error('Error starting recognition:', error);
+                    statusDiv.textContent = 'Status: Error starting';
+                    statusDiv.className = 'error';
+                    resultDiv.innerHTML = '<span class="error">Error: ' + error.message + '</span>';
+                }
+            }
+        });
+        
+        // Initialize on page load
+        initVoice();
+    </script>
+</body>
+</html>
+

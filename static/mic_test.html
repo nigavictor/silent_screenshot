@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Quick Mic Test</title>
+    <style>
+        body {
+            font-family: Arial;
+            padding: 50px;
+            text-align: center;
+        }
+        button {
+            font-size: 24px;
+            padding: 20px 40px;
+            margin: 20px;
+            cursor: pointer;
+        }
+        #result {
+            font-size: 20px;
+            margin: 20px;
+            padding: 20px;
+            background: #f0f0f0;
+            min-height: 100px;
+        }
+        .listening {
+            background: red !important;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎤 Quick Microphone Test</h1>
+    <button id="btn">Start Recording</button>
+    <div id="result">Click button and speak...</div>
+    <div id="debug" style="color: #666; font-size: 12px;"></div>
+    
+    <script>
+        const btn = document.getElementById('btn');
+        const result = document.getElementById('result');
+        const debug = document.getElementById('debug');
+        
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        
+        if (!SpeechRecognition) {
+            result.innerHTML = '❌ Browser does not support speech recognition';
+        } else {
+            const recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            
+            let isListening = false;
+            
+            btn.onclick = () => {
+                if (isListening) {
+                    recognition.stop();
+                } else {
+                    result.innerHTML = '🎤 Listening... SPEAK NOW!';
+                    debug.innerHTML = '';
+                    recognition.start();
+                }
+            };
+            
+            recognition.onstart = () => {
+                isListening = true;
+                btn.classList.add('listening');
+                btn.textContent = 'LISTENING... (click to stop)';
+                debug.innerHTML += 'Started listening...<br>';
+                console.log('Started');
+            };
+            
+            recognition.onend = () => {
+                isListening = false;
+                btn.classList.remove('listening');
+                btn.textContent = 'Start Recording';
+                debug.innerHTML += 'Stopped listening<br>';
+                console.log('Ended');
+            };
+            
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                result.innerHTML = '✅ YOU SAID: "' + transcript + '"';
+                debug.innerHTML += 'Got result: ' + transcript + '<br>';
+                console.log('Result:', transcript);
+            };
+            
+            recognition.onerror = (event) => {
+                result.innerHTML = '❌ ERROR: ' + event.error;
+                debug.innerHTML += 'Error: ' + event.error + '<br>';
+                console.error('Error:', event.error);
+                
+                if (event.error === 'no-speech') {
+                    result.innerHTML += '<br><br>No speech detected!<br>Speak LOUDER and CLOSER to microphone';
+                }
+            };
+        }
+    </script>
+</body>
+</html>
+

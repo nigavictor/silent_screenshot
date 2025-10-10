@@ -241,6 +241,52 @@
         .haptic-feedback {
             animation: haptic 0.1s ease;
         }
+        
+        /* Voice listening animation */
+        .listening {
+            animation: pulse-listening 1.5s ease-in-out infinite;
+            background: #EF4444 !important;
+        }
+        
+        @keyframes pulse-listening {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.8; }
+        }
+        
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            max-width: 90%;
+            max-height: 90%;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        
+        /* Voice answer display */
+        .voice-answer {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            margin: 1rem 0;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
     </style>
 </head>
 <body class="bg-gray-100 min-h-screen">
@@ -259,6 +305,44 @@
         ← Swipe<br>History
     </div>
 
+    <!-- Context Setup Modal -->
+    <div id="contextModal" class="modal">
+        <div class="modal-content w-full md:w-2/3">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-2xl font-bold text-gray-800">🎯 Interview Context</h2>
+                <button id="closeContextModal" class="text-gray-500 hover:text-gray-700 text-2xl font-bold">&times;</button>
+            </div>
+            <p class="text-sm text-gray-600 mb-4">Add your resume and job description for AI to provide personalized interview answers</p>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">📄 Your Resume</label>
+                    <textarea 
+                        id="resumeInput" 
+                        placeholder="Paste your resume here (key skills, experience, education)..." 
+                        class="w-full h-48 px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 mobile-input text-sm"
+                    ></textarea>
+                    <p class="text-xs text-gray-500 mt-1">💡 Focus on key points - you can summarize</p>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">💼 Job Description</label>
+                    <textarea 
+                        id="jobDescInput" 
+                        placeholder="Paste the job description here (requirements, responsibilities)..." 
+                        class="w-full h-48 px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 mobile-input text-sm"
+                    ></textarea>
+                    <p class="text-xs text-gray-500 mt-1">💡 Include key requirements and role details</p>
+                </div>
+                
+                <div class="flex gap-2 justify-end">
+                    <button id="clearContextBtn" class="btn-mobile bg-gray-300 text-gray-700">Clear</button>
+                    <button id="saveContextBtn" class="btn-mobile bg-blue-600 text-white">Save Context</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Main Container -->
     <div id="mainContainer" class="flex flex-col md:flex-row min-h-screen">
         
@@ -270,6 +354,12 @@
                 <div class="flex justify-between items-center mb-2">
                     <h1 class="text-xl md:text-2xl font-bold text-gray-800">🧠 Interview AI</h1>
                     <div class="flex gap-2">
+                        <button id="setupContextBtn" class="bg-purple-600 text-white p-2 rounded-md font-bold" title="Setup Resume/JD">
+                            🎯
+                        </button>
+                        <button id="voiceBtn" class="bg-green-600 text-white p-2 rounded-md font-bold" title="Voice Question">
+                            🎤
+                        </button>
                         <button id="fullscreenBtn" class="md:hidden bg-gray-200 text-gray-700 p-2 rounded-md">
                             📱
                         </button>
@@ -320,6 +410,21 @@
                 
                 <!-- Multi-snap Preview -->
                 <div id="multiSnapPreview" class="hidden grid grid-cols-2 gap-2 mb-4"></div>
+                
+                <!-- Voice Answer Display -->
+                <div id="voiceAnswerContainer" class="hidden voice-answer mb-4">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="text-lg font-bold flex items-center gap-2">
+                            🎤 Voice Answer
+                        </h3>
+                        <button id="copyVoiceBtn" class="bg-white bg-opacity-20 hover:bg-opacity-30 text-white px-3 py-1 text-sm rounded-md font-bold">
+                            📋
+                        </button>
+                    </div>
+                    <p id="voiceQuestion" class="text-sm opacity-90 mb-2 font-semibold"></p>
+                    <pre id="voiceAnswer" class="whitespace-pre-wrap text-sm leading-relaxed"></pre>
+                    <p id="voiceTimestamp" class="text-xs opacity-75 mt-2"></p>
+                </div>
                 
                 <!-- AI Response Container -->
                 <div id="aiResponse" class="bg-white rounded-lg shadow-md p-4">
@@ -396,10 +501,31 @@
 
         <!-- History Panel -->
         <aside id="historyPanel" class="bg-gray-800 text-white w-full md:w-80 p-4 flex flex-col transition-all duration-300 ease-in-out transform translate-x-full md:translate-x-0 fixed top-0 right-0 h-full md:relative z-50">
-            <div class="flex justify-between items-center mb-4">
+            <div class="flex justify-between items-center mb-3">
                 <h2 class="text-xl font-bold">🕓 History</h2>
                 <button id="closeHistoryBtn" class="text-white text-2xl font-bold p-2">✖</button>
             </div>
+            
+            <!-- Search/Filter -->
+            <div class="mb-3">
+                <input 
+                    type="text" 
+                    id="historySearch" 
+                    placeholder="🔍 Search history..." 
+                    class="w-full px-3 py-2 bg-gray-700 text-white border border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm mobile-input"
+                />
+            </div>
+            
+            <!-- Filter by tags -->
+            <div class="mb-3 flex gap-2 flex-wrap">
+                <button class="tag-filter bg-gray-700 hover:bg-gray-600 text-white text-xs px-2 py-1 rounded-full" data-tag="all">All</button>
+                <button class="tag-filter bg-blue-700 hover:bg-blue-600 text-white text-xs px-2 py-1 rounded-full" data-tag="Code">Code</button>
+                <button class="tag-filter bg-green-700 hover:bg-green-600 text-white text-xs px-2 py-1 rounded-full" data-tag="MCQ">MCQ</button>
+                <button class="tag-filter bg-red-700 hover:bg-red-600 text-white text-xs px-2 py-1 rounded-full" data-tag="Error">Error</button>
+            </div>
+            
+            <div class="text-xs text-gray-400 mb-2" id="historyCount">Loading...</div>
+            
             <ul id="historyList" class="space-y-3 flex-1 overflow-y-auto scroll-container hide-scrollbar">
                 <!-- History items will be loaded here -->
             </ul>
@@ -417,6 +543,8 @@
         let isFullscreen = false;
         let pullStartY = 0;
         let isPulling = false;
+        let recognition = null;
+        let isListening = false;
         
         // DOM Elements
         const elements = {
@@ -454,8 +582,28 @@
             pullToRefresh: document.getElementById('pullToRefresh'),
             swipeIndicator: document.getElementById('swipeIndicator'),
             connectionStatus: document.getElementById('connectionStatus'),
-            stickyHeader: document.getElementById('stickyHeader')
+            stickyHeader: document.getElementById('stickyHeader'),
+            // Voice and context elements
+            setupContextBtn: document.getElementById('setupContextBtn'),
+            voiceBtn: document.getElementById('voiceBtn'),
+            contextModal: document.getElementById('contextModal'),
+            closeContextModal: document.getElementById('closeContextModal'),
+            resumeInput: document.getElementById('resumeInput'),
+            jobDescInput: document.getElementById('jobDescInput'),
+            saveContextBtn: document.getElementById('saveContextBtn'),
+            clearContextBtn: document.getElementById('clearContextBtn'),
+            voiceAnswerContainer: document.getElementById('voiceAnswerContainer'),
+            voiceQuestion: document.getElementById('voiceQuestion'),
+            voiceAnswer: document.getElementById('voiceAnswer'),
+            voiceTimestamp: document.getElementById('voiceTimestamp'),
+            copyVoiceBtn: document.getElementById('copyVoiceBtn'),
+            historySearch: document.getElementById('historySearch'),
+            historyCount: document.getElementById('historyCount')
         };
+        
+        // History state
+        let allHistoryEntries = [];
+        let currentFilter = 'all';
 
         // Mobile optimizations
         function initMobileOptimizations() {
@@ -634,6 +782,41 @@
             return div.innerHTML;
         }
 
+        // Parse timestamp in format: 2025-09-02_08-03-48
+        function parseTimestamp(timestamp) {
+            if (!timestamp) return 'N/A';
+            // Convert format: 2025-09-02_08-03-48 to 2025-09-02 08:03:48
+            const formatted = timestamp.replace('_', ' ').replace(/-(\d{2})-(\d{2})$/, ':$1:$2');
+            const date = new Date(formatted);
+            return isNaN(date.getTime()) ? timestamp : date.toLocaleString();
+        }
+
+        // Get meaningful summary from AI response
+        function getMeaningSummary(entry) {
+            const summary = entry.summary || '';
+            const response = entry.ai_response || '';
+            
+            // If summary is just tags like "[MCQ]", get more context
+            if (summary.match(/^\[[\w\s]+\]$/)) {
+                // Extract first meaningful sentence from response
+                const lines = response.split('\n').filter(line => line.trim().length > 10);
+                if (lines.length > 0) {
+                    let firstLine = lines[0].replace(/^\[[\w\s]+\]\s*/, ''); // Remove tags
+                    if (firstLine.length > 60) {
+                        firstLine = firstLine.substring(0, 60) + '...';
+                    }
+                    return firstLine || summary;
+                }
+            }
+            
+            // Return summary as-is if it's meaningful
+            if (summary.length > 10) {
+                return summary.length > 80 ? summary.substring(0, 80) + '...' : summary;
+            }
+            
+            return 'Click to view';
+        }
+
         // Fetch and display latest AI response
         async function fetchLatestAIResponse() {
             showLoading();
@@ -641,7 +824,7 @@
                 const response = await fetch('/ai');
                 const data = await response.json();
                 if (data.output) {
-                    elements.aiTimestamp.textContent = data.timestamp ? new Date(data.timestamp).toLocaleString() : 'N/A';
+                    elements.aiTimestamp.textContent = parseTimestamp(data.timestamp);
                     elements.aiSummary.textContent = data.summary || 'No summary available.';
                     elements.aiFullResponse.textContent = data.output;
                     displayTags(data.tags || []);
@@ -934,47 +1117,365 @@
             try {
                 const response = await fetch('/history');
                 const history = await response.json();
-                elements.historyList.innerHTML = '';
-                history.forEach(entry => {
-                    const li = document.createElement('li');
-                    li.className = 'bg-gray-700 p-3 rounded-lg shadow-sm cursor-pointer hover:bg-gray-600 transition duration-200 active:bg-gray-500';
-                    const tagsHtml = (entry.tags || []).map(tag => `<span class="bg-blue-300 text-blue-900 text-xs font-bold px-2 py-1 rounded-full">${tag}</span>`).join(' ');
-                    const convCount = entry.conversations ? entry.conversations.length / 2 : 0;
-                    const convBadge = convCount > 0 ? `<span class="ml-2 bg-green-400 text-green-900 text-xs font-bold px-2 py-1 rounded-full">💬 ${convCount}</span>` : '';
-                    li.innerHTML = `
-                        <p class="text-xs text-gray-400 mb-1">${new Date(entry.timestamp).toLocaleString()}</p>
-                        <div class="flex flex-wrap gap-2 mb-2">${tagsHtml}${convBadge}</div>
-                        <p class="font-semibold text-sm leading-relaxed">${entry.summary}</p>
-                    `;
-                    li.addEventListener('click', () => {
-                        elements.aiTimestamp.textContent = new Date(entry.timestamp).toLocaleString();
-                        elements.aiSummary.textContent = entry.summary;
-                        elements.aiFullResponse.textContent = entry.ai_response;
-                        displayTags(entry.tags || []);
-                        currentImageHash = entry.image_hash;
-                        displayConversations(entry.conversations || []);
-                        
-                        if (currentImageHash) {
-                            elements.followUpContainer.classList.remove('hidden');
-                            elements.quickActionsContainer.classList.remove('hidden');
-                        }
-                        
-                        closeHistory();
-                        elements.mainScrollArea.scrollTop = 0;
-                        hapticFeedback();
-                    });
-                    elements.historyList.prepend(li);
-                });
+                allHistoryEntries = history; // Store for filtering
+                displayHistory(history);
             } catch (error) {
                 console.error('Error fetching history:', error);
                 elements.historyList.innerHTML = '<li class="text-red-400 p-3">Error loading history.</li>';
             }
         }
 
+        // Display history with current filters
+        function displayHistory(history) {
+            elements.historyList.innerHTML = '';
+            
+            if (history.length === 0) {
+                elements.historyList.innerHTML = '<li class="text-gray-400 p-3 text-sm">No history entries</li>';
+                elements.historyCount.textContent = '0 entries';
+                return;
+            }
+            
+            // Reverse to show newest first
+            const reversedHistory = [...history].reverse();
+            
+            reversedHistory.forEach(entry => {
+                const li = document.createElement('li');
+                li.className = 'bg-gray-700 p-3 rounded-lg shadow-sm cursor-pointer hover:bg-gray-600 transition duration-200 active:bg-gray-500';
+                
+                const tagsHtml = (entry.tags || []).map(tag => 
+                    `<span class="bg-blue-300 text-blue-900 text-xs font-bold px-2 py-1 rounded-full">${tag}</span>`
+                ).join(' ');
+                
+                const convCount = entry.conversations ? entry.conversations.length / 2 : 0;
+                const convBadge = convCount > 0 ? 
+                    `<span class="ml-2 bg-green-400 text-green-900 text-xs font-bold px-2 py-1 rounded-full">💬 ${convCount}</span>` : '';
+                
+                const meaningfulSummary = getMeaningSummary(entry);
+                const timestamp = parseTimestamp(entry.timestamp);
+                
+                li.innerHTML = `
+                    <p class="text-xs text-gray-400 mb-1">${timestamp}</p>
+                    <div class="flex flex-wrap gap-2 mb-2">${tagsHtml}${convBadge}</div>
+                    <p class="font-semibold text-sm leading-relaxed">${escapeHtml(meaningfulSummary)}</p>
+                `;
+                
+                li.addEventListener('click', () => {
+                    elements.aiTimestamp.textContent = timestamp;
+                    elements.aiSummary.textContent = entry.summary;
+                    elements.aiFullResponse.textContent = entry.ai_response;
+                    displayTags(entry.tags || []);
+                    currentImageHash = entry.image_hash;
+                    displayConversations(entry.conversations || []);
+                    
+                    if (currentImageHash) {
+                        elements.followUpContainer.classList.remove('hidden');
+                        elements.quickActionsContainer.classList.remove('hidden');
+                    }
+                    
+                    closeHistory();
+                    elements.mainScrollArea.scrollTop = 0;
+                    hapticFeedback();
+                });
+                
+                elements.historyList.appendChild(li);
+            });
+            
+            elements.historyCount.textContent = `${history.length} of ${allHistoryEntries.length} entries`;
+        }
+
+        // Filter history by tag
+        function filterHistoryByTag(tag) {
+            currentFilter = tag;
+            
+            // Update button states
+            document.querySelectorAll('.tag-filter').forEach(btn => {
+                if (btn.getAttribute('data-tag') === tag) {
+                    btn.classList.add('ring-2', 'ring-white');
+                } else {
+                    btn.classList.remove('ring-2', 'ring-white');
+                }
+            });
+            
+            if (tag === 'all') {
+                displayHistory(allHistoryEntries);
+            } else {
+                const filtered = allHistoryEntries.filter(entry => 
+                    entry.tags && entry.tags.includes(tag)
+                );
+                displayHistory(filtered);
+            }
+        }
+
+        // Search history
+        function searchHistory(searchTerm) {
+            if (!searchTerm.trim()) {
+                filterHistoryByTag(currentFilter);
+                return;
+            }
+            
+            const term = searchTerm.toLowerCase();
+            let filtered = allHistoryEntries;
+            
+            // Apply tag filter first
+            if (currentFilter !== 'all') {
+                filtered = filtered.filter(entry => 
+                    entry.tags && entry.tags.includes(currentFilter)
+                );
+            }
+            
+            // Apply search
+            filtered = filtered.filter(entry => {
+                const summary = (entry.summary || '').toLowerCase();
+                const response = (entry.ai_response || '').toLowerCase();
+                return summary.includes(term) || response.includes(term);
+            });
+            
+            displayHistory(filtered);
+        }
+
+        // Event listeners for history search and filter
+        elements.historySearch.addEventListener('input', (e) => {
+            searchHistory(e.target.value);
+        });
+
+        document.querySelectorAll('.tag-filter').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tag = btn.getAttribute('data-tag');
+                filterHistoryByTag(tag);
+                hapticFeedback();
+            });
+        });
+
+        // === VOICE RECOGNITION ===
+        function initVoiceRecognition() {
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                console.log('Speech recognition not supported');
+                elements.voiceBtn.disabled = true;
+                elements.voiceBtn.title = 'Speech recognition not supported';
+                return;
+            }
+
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.lang = 'en-US';
+
+            recognition.onstart = () => {
+                console.log('✅ Recognition STARTED');
+                isListening = true;
+                elements.voiceBtn.classList.add('listening');
+                elements.voiceBtn.textContent = '🔴';
+                hapticFeedback();
+            };
+
+            recognition.onend = () => {
+                console.log('⏹️ Recognition ENDED');
+                isListening = false;
+                elements.voiceBtn.classList.remove('listening');
+                elements.voiceBtn.textContent = '🎤';
+            };
+
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                const confidence = event.results[0][0].confidence;
+                console.log('🎉 SUCCESS! Heard:', transcript);
+                console.log('Confidence:', confidence);
+                handleVoiceQuestion(transcript);
+            };
+
+            recognition.onerror = (event) => {
+                console.error('❌ Speech recognition error:', event.error);
+                console.error('Error details:', event);
+                isListening = false;
+                elements.voiceBtn.classList.remove('listening');
+                elements.voiceBtn.textContent = '🎤';
+                if (event.error !== 'no-speech') {
+                    alert('Voice recognition error: ' + event.error);
+                } else {
+                    console.warn('⚠️ No speech detected - speak louder or closer to mic');
+                }
+            };
+        }
+
+        // Start/stop voice recognition
+        elements.voiceBtn.addEventListener('click', () => {
+            console.log('🎤 Voice button clicked');
+            console.log('Recognition object:', recognition);
+            console.log('Is listening:', isListening);
+            
+            if (!recognition) {
+                console.error('Recognition object is null!');
+                alert('Speech recognition not available. Try Chrome or Edge browser.');
+                return;
+            }
+
+            if (isListening) {
+                console.log('Stopping recognition...');
+                recognition.stop();
+            } else {
+                console.log('Starting recognition...');
+                try {
+                    recognition.start();
+                    console.log('Recognition.start() called successfully');
+                } catch (error) {
+                    console.error('Error calling recognition.start():', error);
+                    alert('Error starting voice recognition: ' + error.message);
+                }
+            }
+        });
+
+        // Handle voice question
+        async function handleVoiceQuestion(question) {
+            console.log('📤 Sending voice question to server:', question);
+            hapticFeedback();
+            
+            // Show loading but keep voice container visible
+            elements.loadingSpinner.classList.remove('hidden');
+            elements.loadingSpinner.classList.add('flex');
+            
+            try {
+                const response = await fetch('/voice_question', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question: question })
+                });
+                
+                const data = await response.json();
+                console.log('📥 Received voice answer:', data);
+                
+                if (data.answer) {
+                    elements.voiceQuestion.textContent = `Q: "${question}"`;
+                    elements.voiceAnswer.textContent = data.answer;
+                    elements.voiceTimestamp.textContent = new Date().toLocaleString();
+                    elements.voiceAnswerContainer.classList.remove('hidden');
+                    
+                    console.log('✅ Voice answer displayed successfully');
+                    
+                    // Scroll to voice answer
+                    setTimeout(() => {
+                        elements.voiceAnswerContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }, 100);
+                    hapticFeedback();
+                } else if (data.error) {
+                    console.error('❌ Voice answer error:', data.error);
+                    alert('Error: ' + data.error);
+                }
+            } catch (error) {
+                console.error('❌ Error processing voice question:', error);
+                alert('Error processing voice question.');
+            } finally {
+                // Only hide spinner, don't mess with other elements
+                elements.loadingSpinner.classList.add('hidden');
+                elements.loadingSpinner.classList.remove('flex');
+            }
+        }
+
+        // === CONTEXT MANAGEMENT ===
+        
+        // Open context modal
+        elements.setupContextBtn.addEventListener('click', () => {
+            loadContext();
+            elements.contextModal.classList.add('active');
+            hapticFeedback();
+        });
+
+        // Close context modal
+        elements.closeContextModal.addEventListener('click', () => {
+            elements.contextModal.classList.remove('active');
+        });
+
+        // Close modal on background click
+        elements.contextModal.addEventListener('click', (e) => {
+            if (e.target === elements.contextModal) {
+                elements.contextModal.classList.remove('active');
+            }
+        });
+
+        // Load context from server
+        async function loadContext() {
+            try {
+                const response = await fetch('/get_context');
+                const data = await response.json();
+                elements.resumeInput.value = data.resume || '';
+                elements.jobDescInput.value = data.job_description || '';
+            } catch (error) {
+                console.error('Error loading context:', error);
+            }
+        }
+
+        // Save context
+        elements.saveContextBtn.addEventListener('click', async () => {
+            hapticFeedback();
+            const resume = elements.resumeInput.value;
+            const jobDesc = elements.jobDescInput.value;
+
+            if (!resume && !jobDesc) {
+                alert('Please add at least your resume or job description');
+                return;
+            }
+
+            try {
+                const response = await fetch('/update_context', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        resume: resume,
+                        job_description: jobDesc
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.message) {
+                    alert('✅ Context saved! AI will now use your resume/JD for personalized answers.');
+                    elements.contextModal.classList.remove('active');
+                    
+                    // Update button appearance to show context is set
+                    elements.setupContextBtn.style.background = '#10B981'; // Green
+                } else if (data.error) {
+                    alert('Error: ' + data.error);
+                }
+            } catch (error) {
+                console.error('Error saving context:', error);
+                alert('Error saving context.');
+            }
+        });
+
+        // Clear context
+        elements.clearContextBtn.addEventListener('click', () => {
+            if (confirm('Clear resume and job description?')) {
+                elements.resumeInput.value = '';
+                elements.jobDescInput.value = '';
+                hapticFeedback();
+            }
+        });
+
+        // Copy voice answer
+        elements.copyVoiceBtn.addEventListener('click', () => {
+            const text = elements.voiceAnswer.textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                elements.copyVoiceBtn.textContent = '✅';
+                hapticFeedback();
+                setTimeout(() => {
+                    elements.copyVoiceBtn.textContent = '📋';
+                }, 2000);
+            }).catch(err => {
+                console.error('Failed to copy:', err);
+            });
+        });
+
         // Initialize
         initMobileOptimizations();
+        initVoiceRecognition();
         fetchLatestAIResponse();
         fetchHistory();
+        loadContext(); // Check if context exists and update button color
+        
+        // Set "All" filter as active by default
+        setTimeout(() => {
+            document.querySelector('.tag-filter[data-tag="all"]')?.classList.add('ring-2', 'ring-white');
+        }, 100);
 
         // Handle responsive behavior
         window.addEventListener('resize', () => {

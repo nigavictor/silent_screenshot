@@ -30,12 +30,34 @@ os.environ["REPLICATE_API_TOKEN"] = REPLICATE_API_TOKEN
 app = FastAPI()
 SNAPS_DIR = Path(__file__).parent / "snaps"
 HISTORY_FILE = Path(__file__).parent / "history.jsonl"
+CONTEXT_FILE = Path(__file__).parent / "interview_context.json"
 
 # Mount static files (CSS, JS) and templates
 app.mount("/static", StaticFiles(directory="static"), name="static")
 templates = Jinja2Templates(directory="templates")
 
 screenshot_task_process = None # To hold the background screenshot process
+
+# Interview context storage
+interview_context = {
+    "resume": "",
+    "job_description": ""
+}
+
+# Load interview context if exists
+def load_interview_context():
+    global interview_context
+    if CONTEXT_FILE.exists():
+        with open(CONTEXT_FILE, "r") as f:
+            interview_context = json.load(f)
+    return interview_context
+
+def save_interview_context():
+    with open(CONTEXT_FILE, "w") as f:
+        json.dump(interview_context, f, indent=2)
+
+# Load context on startup
+load_interview_context()
 
 # === History Management ===
 def load_history():
@@ -221,6 +243,63 @@ class AIAptitudeSolver:
         with open(HISTORY_FILE, "w") as f:
             for entry in self.history:
                 f.write(json.dumps(entry) + "\n")
+    
+    def answer_voice_question(self, question: str, resume: str = "", job_description: str = "") -> dict:
+        """Answer a verbal interview question with resume and job description context."""
+        
+        # Build context from resume and JD
+        context_parts = []
+        if resume:
+            context_parts.append(f"CANDIDATE'S RESUME:\n{resume}")
+        if job_description:
+            context_parts.append(f"JOB DESCRIPTION:\n{job_description}")
+        
+        context_text = "\n\n".join(context_parts) if context_parts else ""
+        
+        # Build comprehensive prompt
+        if context_text:
+            prompt = (
+                f"You are helping a candidate during a job interview. Here is the relevant context:\n\n"
+                f"{context_text}\n\n"
+                f"The interviewer just asked: \"{question}\"\n\n"
+                f"Please provide a concise, professional answer that:\n"
+                f"1. Directly addresses the question\n"
+                f"2. Highlights relevant experience from the resume (if applicable)\n"
+                f"3. Aligns with the job requirements (if applicable)\n"
+                f"4. Is conversational and natural (suitable for verbal response)\n"
+                f"5. Keeps the answer under 2 minutes when spoken\n\n"
+                f"Focus on being helpful, accurate, and interview-appropriate."
+            )
+        else:
+            prompt = (
+                f"You are helping a candidate during a job interview. "
+                f"The interviewer asked: \"{question}\"\n\n"
+                f"Please provide a concise, professional answer that is suitable for a verbal response in an interview. "
+                f"Keep it under 2 minutes when spoken."
+            )
+        
+        input_data = {
+            "prompt": prompt,
+            "system_prompt": "You are an expert interview coach helping a candidate answer questions professionally and concisely."
+        }
+        
+        print(f"🎤 Processing voice question: '{question[:50]}...'")
+        try:
+            prediction = replicate.run(self.model, input=input_data, timeout=REPLICATE_TIMEOUT)
+            if isinstance(prediction, list):
+                response = "".join(prediction).strip()
+            else:
+                response = prediction.strip()
+            print("✅ Voice answer generated")
+            
+            return {
+                "answer": response,
+                "question": question,
+                "timestamp": datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+            }
+        except Exception as e:
+            print("❌ Voice question failed:", e)
+            return {"error": f"Error: {e}"}
 
 # === Utility: get latest image ===
 def latest_image_path():
@@ -315,6 +394,15 @@ class FollowUpRequest(BaseModel):
     question: str
     image_hash: str
 
+# Pydantic model for voice question request
+class VoiceQuestionRequest(BaseModel):
+    question: str
+
+# Pydantic model for context update
+class ContextUpdateRequest(BaseModel):
+    resume: str = ""
+    job_description: str = ""
+
 # === Route: Process Multi-Snap ===
 @app.post("/process_multi_snap")
 async def process_multi_snap(request: MultiSnapRequest):
@@ -377,3 +465,39 @@ async def get_conversations(image_hash: str):
                 "timestamp": entry.get("timestamp", "")
             })
     return JSONResponse({"error": "Screenshot not found"}, status_code=404)
+
+# === Route: Update Interview Context ===
+@app.post("/update_context")
+async def update_context(request: ContextUpdateRequest):
+    global interview_context
+    interview_context["resume"] = request.resume
+    interview_context["job_description"] = request.job_description
+    save_interview_context()
+    return JSONResponse({
+        "message": "Interview context updated successfully",
+        "has_resume": bool(request.resume),
+        "has_job_description": bool(request.job_description)
+    })
+
+# === Route: Get Interview Context ===
+@app.get("/get_context")
+async def get_context():
+    return JSONResponse(interview_context)
+
+# === Route: Answer Voice Question ===
+@app.post("/voice_question")
+async def voice_question(request: VoiceQuestionRequest):
+    if not request.question or not request.question.strip():
+        return JSONResponse({"error": "Question cannot be empty"}, status_code=400)
+    
+    solver = AIAptitudeSolver()
+    result = solver.answer_voice_question(
+        request.question,
+        interview_context.get("resume", ""),
+        interview_context.get("job_description", "")
+    )
+    
+    if "error" in result:
+        return JSONResponse({"error": result["error"]}, status_code=500)
+    
+    return JSONResponse(result)

@@ -1,0 +1,93 @@
+INFO:     Will watch for changes in these directories: ['/home/hduser/projects/silent_screenshot']
+INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
+INFO:     Started reloader process [452961] using StatReload
+INFO:     Started server process [452964]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     127.0.0.1:41504 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41504 - "GET /.well-known/appspecific/com.chrome.devtools.json HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:41526 - "GET /history HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41534 - "GET /get_context HTTP/1.1" 200 OK
+🚀 Sending screenshot to Replicate...
+✅ Response received
+INFO:     127.0.0.1:41514 - "GET /ai HTTP/1.1" 200 OK
+🎤 Processing voice question: 'hello hello testing testing testing...'
+✅ Voice answer generated
+INFO:     127.0.0.1:56422 - "POST /voice_question HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34282 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34282 - "GET /.well-known/appspecific/com.chrome.devtools.json HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:34282 - "GET /history HTTP/1.1" 200 OK
+🚀 Sending screenshot to Replicate...
+INFO:     127.0.0.1:34302 - "GET /get_context HTTP/1.1" 200 OK
+✅ Response received
+INFO:     127.0.0.1:34290 - "GET /ai HTTP/1.1" 200 OK
+🎤 Processing voice question: 'tell me a little more about yourself...'
+✅ Voice answer generated
+INFO:     127.0.0.1:34312 - "POST /voice_question HTTP/1.1" 200 OK
+🎤 Processing voice question: 'why would you like to work with our organisation...'
+✅ Voice answer generated
+INFO:     127.0.0.1:34688 - "POST /voice_question HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54128 - "POST /stop_screenshot_loop HTTP/1.1" 400 Bad Request
+INFO:     192.168.1.170:53516 - "POST /stop_screenshot_loop HTTP/1.1" 400 Bad Request
+🚀 Sending screenshot to Replicate...
+✅ Response received
+INFO:     127.0.0.1:54230 - "GET /ai HTTP/1.1" 200 OK
+🎤 Processing voice question: 'what do you understand by azure data factory...'
+✅ Voice answer generated
+INFO:     127.0.0.1:57462 - "POST /voice_question HTTP/1.1" 200 OK
+🎤 Processing voice question: 'continue talking about ci-cd prat...'
+✅ Voice answer generated
+INFO:     127.0.0.1:60908 - "POST /voice_question HTTP/1.1" 200 OK
+🎤 Processing voice question: 'did you understand the question...'
+✅ Voice answer generated
+INFO:     127.0.0.1:46260 - "POST /voice_question HTTP/1.1" 200 OK
+🖼️ Duplicate image hash found. Returning historical response for f58d00b5...
+INFO:     127.0.0.1:59552 - "GET /ai HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59552 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59552 - "GET /.well-known/appspecific/com.chrome.devtools.json HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:36646 - "GET /history HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36656 - "GET /get_context HTTP/1.1" 200 OK
+🖼️ Duplicate image hash found. Returning historical response for f58d00b5...
+INFO:     127.0.0.1:59552 - "GET /ai HTTP/1.1" 200 OK
+🎤 Processing voice question: 'tell me about yourself...'
+✅ Voice answer generated
+INFO:     127.0.0.1:36660 - "POST /voice_question HTTP/1.1" 200 OK
+🎤 Processing voice question: 'why would you like to work with us...'
+✅ Voice answer generated
+INFO:     127.0.0.1:58908 - "POST /voice_question HTTP/1.1" 200 OK
+🎤 Processing voice question: 'describe another engineering project that you work...'
+✅ Voice answer generated
+INFO:     127.0.0.1:50642 - "POST /voice_question HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36332 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36332 - "GET /.well-known/appspecific/com.chrome.devtools.json HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:37936 - "GET /history HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37942 - "GET /get_context HTTP/1.1" 200 OK
+🖼️ Duplicate image hash found. Returning historical response for f58d00b5...
+INFO:     127.0.0.1:36332 - "GET /ai HTTP/1.1" 200 OK
+Saved /home/hduser/projects/silent_screenshot/snaps/snap_2025-10-10_15-24-11.png
+INFO:     192.168.1.170:59290 - "POST /screenshot HTTP/1.1" 200 OK
+🚀 Sending screenshot to Replicate...
+✅ Response received
+INFO:     192.168.1.170:59290 - "GET /ai HTTP/1.1" 200 OK
+INFO:     192.168.1.170:59290 - "GET /history HTTP/1.1" 200 OK
+🚀 Sending follow-up question to Replicate...
+✅ Follow-up response received
+INFO:     192.168.1.170:55710 - "POST /ask_followup HTTP/1.1" 200 OK
+🖼️ Duplicate image hash found. Returning historical response for 96399672...
+INFO:     192.168.1.170:55710 - "GET /ai HTTP/1.1" 200 OK
+🖼️ Duplicate image hash found. Returning historical response for 96399672...
+INFO:     192.168.1.170:55710 - "GET /ai HTTP/1.1" 200 OK
+🖼️ Duplicate image hash found. Returning historical response for 96399672...
+INFO:     192.168.1.170:59038 - "GET /ai HTTP/1.1" 200 OK
+🚀 Sending follow-up question to Replicate...
+✅ Follow-up response received
+INFO:     192.168.1.170:34778 - "POST /ask_followup HTTP/1.1" 200 OK
+🖼️ Duplicate image hash found. Returning historical response for 96399672...
+INFO:     192.168.1.170:34778 - "GET /ai HTTP/1.1" 200 OK
+🖼️ Duplicate image hash found. Returning historical response for 96399672...
+INFO:     192.168.1.170:34778 - "GET /ai HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [452964]
+INFO:     Stopping reloader process [452961]

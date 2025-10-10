@@ -12,6 +12,8 @@ This app silently captures screenshots on Ubuntu (X11) and sends them to Replica
 - **🆕 Context-aware follow-up questions** - Ask clarifying questions with full context
 - **🆕 Quick action buttons** - Pre-configured questions for common interview scenarios
 - **🆕 Conversation history** - Full dialogue tracking per screenshot
+- **🆕 Voice Interview Assistant** 🎤 - Capture verbal questions with speech recognition
+- **🆕 Resume/JD Context** 🎯 - Personalized answers based on your background
 - **🆕 Keyboard shortcuts** - Fast workflow with `Ctrl+Space`, `Ctrl+Enter`
 - **🆕 Copy to clipboard** - Quick copy of AI responses
 
@@ -134,4 +136,46 @@ See [MOBILE_GUIDE.md](MOBILE_GUIDE.md) for complete mobile setup and usage guide
 # Run the test script to verify everything works
 python test_features.py
 ```
+
+## 🎤 Voice Interview Assistant (NEW!)
+
+**Capture verbal interview questions and get personalized answers!**
+
+### How It Works:
+1. **Setup Context**: Click 🎯 button, add your resume and job description
+2. **Capture Question**: Click 🎤 button, speak the interview question
+3. **Get Answer**: AI provides personalized response based on your background
+4. **Respond Naturally**: Use the answer as a guide, not a script!
+
+### Features:
+- 🎙️ **Speech Recognition** - Uses Web Speech API (works in Chrome/Edge)
+- 🎯 **Context-Aware** - Answers tailored to your resume and job requirements
+- 📱 **Mobile Ready** - Works on phone for hands-free interview assistance
+- 🔴 **Visual Feedback** - Button pulses red while listening
+- 📋 **Copy Answers** - Quick copy for notes
+
+### Quick Start (File-Based - RECOMMENDED):
+```bash
+# 1. Setup context from files (easiest!)
+./setup_context.sh         # Creates templates
+nano my_resume.txt         # Edit your resume
+nano job_description.txt   # Edit job description
+./setup_context.sh         # Load context
+
+# 2. Use voice during interview
+Click 🎤 → Speak question → Get personalized answer
+```
+
+### Quick Start (UI-Based):
+```
+1. Click 🎯 → Paste resume & job description → Save
+2. Click 🎤 → Speak question → Wait for answer
+3. Read answer in purple box → Paraphrase naturally!
+```
+
+**See [CONTEXT_MANAGEMENT.md](CONTEXT_MANAGEMENT.md) for best practices on managing resume/JD files.**
+
+See [VOICE_INTERVIEW_GUIDE.md](VOICE_INTERVIEW_GUIDE.md) for complete guide with examples and best practices.
+
+**⚠️ Note**: Use responsibly! This is meant to help you prepare and respond, not to replace your thinking.
 

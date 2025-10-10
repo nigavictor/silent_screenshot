@@ -1,0 +1,145 @@
+# Data Engineer Role at mindit.io (via Workforce Africa)
+
+## Company
+mindit.io
+
+## Role
+Data Engineer
+
+## Primary Technical Proficiencies (REQUIRED)
+
+### SQL Server Product Suite
+- SQL Server Management Studio (SSMS) - Strong expertise required
+- SQL Server Integration Services (SSIS) - Strong expertise required
+- SQL Server Analysis Services (SSAS) - Strong expertise required
+- SQL Server Reporting Services (SSRS) - Strong expertise required
+
+### Microsoft Azure Cloud Resources
+- Azure Data Factory (ADF) - Solid experience required
+- Logic Apps - Solid experience required
+- CI/CD practices for smooth data and process integration
+
+### Programming
+- Python - Proficient for complex data processing and analysis
+- PySpark - Proficient for complex data processing and analysis
+
+## Main Technologies (CORE REQUIREMENTS)
+
+### Azure Databricks and Spark Ecosystem
+- Azure Databricks - Strong knowledge required
+- Apache Spark
+- Spark SQL
+- PySpark
+- Delta Tables
+- Lakehouse architecture
+
+### Data Integration
+- Azure Data Factory for data orchestration
+- Transformation pipelines
+- ETL design and implementation
+
+## Nice to Have (Bonus Skills)
+
+### Data Architecture
+- Azure Data Lake experience
+- Lakehouse paradigm understanding
+- Willingness to learn more
+
+### Data Visualization & Modeling
+- DAX for data modeling
+- Power BI for enhanced data insights and visualization
+
+### Advanced Integration
+- Azure Fabric for integration
+- ADF Dataflows for streamlined data transformations
+
+## Interview Focus Areas (KEY EVALUATION TOPICS)
+
+### 1. Tools & Platforms
+Be ready to discuss comfort level with:
+- Azure Data Factory
+- SSIS
+- Databricks
+- Power BI
+
+### 2. Data Wrangling & Transformation
+Practical coding expected in:
+- SQL/T-SQL
+- Python
+- DAX
+- Real-world use cases (e.g., Row-Level Security)
+
+### 3. ETL & Architecture
+- ETL design approach
+- Bronze/Silver/Gold layer structuring (Medallion Architecture)
+- Examples from past project work
+
+### 4. Semantic Models & Security
+- Modeling techniques
+- Handling cardinality
+- Security implementation:
+  - Views
+  - Stored procedures
+  - Semantic layers
+
+### 5. Big Data Practices
+- Best practices for large fact/dimension tables
+- Indexing strategies
+- CTEs (Common Table Expressions)
+- CTAS (Create Table As Select)
+- Materialized tables
+
+## Specific Expectations from Candidate
+
+### CV Requirements
+They want the CV to emphasize:
+
+1. **SQL Server Tools Expertise**
+   - SSMS, SSIS, SSAS, SSRS experience and proficiency level
+
+2. **Azure Resources Experience**
+   - Data Factory projects
+   - Logic Apps implementations
+   - CI/CD pipelines
+
+3. **Python & PySpark Projects**
+   - Data processing examples
+   - Analysis projects
+   - Scale of data handled
+
+4. **Azure Databricks & Spark**
+   - Specific projects using Databricks
+   - Spark SQL implementations
+   - Delta Tables usage
+   - Lakehouse architecture experience
+
+5. **Data Integration Projects**
+   - ADF orchestration examples
+   - Pipeline design and implementation
+
+### Project Details Needed
+For each relevant project, include:
+- Project name and objective
+- Duration (e.g., 6 months, 1 year)
+- Your specific role and contributions
+- Technologies used
+- Scale/impact of the work
+
+## Role Summary
+This is a hands-on Data Engineer position requiring:
+- Strong Microsoft SQL Server stack expertise
+- Solid Azure cloud data engineering skills
+- Python/PySpark proficiency
+- Experience with modern data architectures (Lakehouse, Medallion)
+- Ability to design and implement ETL pipelines
+- Data modeling and security implementation skills
+- Big data best practices knowledge
+
+## Key Success Factors
+- Proven track record with SQL Server suite
+- Demonstrable Azure Data Factory experience
+- Real-world Databricks and Spark projects
+- Understanding of data architecture patterns
+- Security-conscious data engineering approach
+- Ability to work with large-scale datasets
+- Strong coding skills in SQL, Python, DAX
