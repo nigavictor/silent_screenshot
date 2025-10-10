@@ -4,7 +4,7 @@ import base64
 import replicate
 import json
 from pathlib import Path
-from fastapi import FastAPI, BackgroundTasks, Request
+from fastapi import FastAPI, BackgroundTasks, Request, UploadFile, File
 from fastapi.responses import HTMLResponse, FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -14,6 +14,8 @@ import subprocess
 from datetime import datetime
 from typing import List
 from pydantic import BaseModel
+import httpx
+import tempfile
 
 from screenshot_utils import take_screenshot, get_image_hash, stitch_images
 
@@ -501,3 +503,57 @@ async def voice_question(request: VoiceQuestionRequest):
         return JSONResponse({"error": result["error"]}, status_code=500)
     
     return JSONResponse(result)
+
+# === Route: Transcribe Audio (Tab Capture) ===
+@app.post("/transcribe_audio")
+async def transcribe_audio(audio: UploadFile = File(...)):
+    """Transcribe audio file using Replicate's Whisper model."""
+    try:
+        # Save uploaded audio to temporary file
+        with tempfile.NamedTemporaryFile(delete=False, suffix=".webm") as temp_audio:
+            content = await audio.read()
+            temp_audio.write(content)
+            temp_audio_path = temp_audio.name
+        
+        print(f"🎤 Transcribing audio file ({len(content)} bytes)...")
+        
+        # Use Replicate's Whisper model for transcription
+        with open(temp_audio_path, "rb") as f:
+            output = replicate.run(
+                "openai/whisper:4d50797290df275329f202e48c76360b3f22b08d28c196cbc54600319435f8d2",
+                input={
+                    "audio": f,
+                    "model": "large-v3"
+                }
+            )
+        
+        # Extract transcription text
+        if isinstance(output, dict):
+            transcription = output.get("transcription", "") or output.get("text", "")
+        elif isinstance(output, str):
+            transcription = output
+        else:
+            transcription = str(output)
+        
+        # Clean up temp file
+        os.unlink(temp_audio_path)
+        
+        print(f"✅ Transcribed: '{transcription[:100]}...'")
+        
+        return JSONResponse({
+            "transcription": transcription.strip(),
+            "success": True
+        })
+        
+    except Exception as e:
+        print(f"❌ Transcription failed: {e}")
+        # Clean up temp file if it exists
+        try:
+            if 'temp_audio_path' in locals():
+                os.unlink(temp_audio_path)
+        except:
+            pass
+        return JSONResponse({
+            "error": f"Transcription failed: {str(e)}",
+            "success": False
+        }, status_code=500)

@@ -357,7 +357,10 @@
                         <button id="setupContextBtn" class="bg-purple-600 text-white p-2 rounded-md font-bold" title="Setup Resume/JD">
                             🎯
                         </button>
-                        <button id="voiceBtn" class="bg-green-600 text-white p-2 rounded-md font-bold" title="Voice Question">
+                        <button id="tabCaptureBtn" class="bg-orange-600 text-white p-2 rounded-md font-bold" title="Capture Interview Tab Audio">
+                            🎧
+                        </button>
+                        <button id="voiceBtn" class="bg-green-600 text-white p-2 rounded-md font-bold" title="Voice Question (Your Mic)">
                             🎤
                         </button>
                         <button id="fullscreenBtn" class="md:hidden bg-gray-200 text-gray-700 p-2 rounded-md">
@@ -545,6 +548,12 @@
         let isPulling = false;
         let recognition = null;
         let isListening = false;
+        let mediaRecorder = null;
+        let audioChunks = [];
+        let isCapturingTab = false;
+        let tabAudioStream = null;
+        let isContinuousMode = false;
+        let isRecording = false;
         
         // DOM Elements
         const elements = {
@@ -586,6 +595,7 @@
             // Voice and context elements
             setupContextBtn: document.getElementById('setupContextBtn'),
             voiceBtn: document.getElementById('voiceBtn'),
+            tabCaptureBtn: document.getElementById('tabCaptureBtn'),
             contextModal: document.getElementById('contextModal'),
             closeContextModal: document.getElementById('closeContextModal'),
             resumeInput: document.getElementById('resumeInput'),
@@ -1244,6 +1254,243 @@
                 filterHistoryByTag(tag);
                 hapticFeedback();
             });
+        });
+
+        // === TAB AUDIO CAPTURE ===
+        
+        // Initialize tab capture (grant permission once)
+        async function initTabCapture() {
+            console.log('🎧 Initializing tab audio capture...');
+            
+            try {
+                // Request screen/tab capture with audio
+                // Note: Must request video too (required by spec), but we only use audio
+                tabAudioStream = await navigator.mediaDevices.getDisplayMedia({
+                    video: true,  // Required by API (even though we only want audio)
+                    audio: {
+                        echoCancellation: false,
+                        noiseSuppression: false,
+                        autoGainControl: false,
+                        sampleRate: 48000
+                    }
+                });
+                
+                console.log('✅ Tab capture initialized');
+                console.log('Audio tracks:', tabAudioStream.getAudioTracks());
+                console.log('Video tracks:', tabAudioStream.getVideoTracks());
+                
+                // Stop video track immediately (we only want audio)
+                const videoTracks = tabAudioStream.getVideoTracks();
+                videoTracks.forEach(track => {
+                    track.stop();
+                    tabAudioStream.removeTrack(track);
+                });
+                console.log('Video tracks stopped, keeping only audio');
+                
+                // Verify we have audio
+                const audioTracks = tabAudioStream.getAudioTracks();
+                if (audioTracks.length === 0) {
+                    throw new Error('No audio track available. Make sure to check "Share audio" checkbox!');
+                }
+                
+                // Monitor if stream ends (user stops sharing)
+                audioTracks[0].onended = () => {
+                    console.log('⚠️ Stream ended (user stopped sharing)');
+                    stopTabCapture();
+                    alert('Tab sharing stopped. Click 🎧 again to re-enable.');
+                };
+                
+                // Enter continuous mode
+                isContinuousMode = true;
+                
+                // Update button to show ready state
+                elements.tabCaptureBtn.style.background = '#10B981'; // Green
+                elements.tabCaptureBtn.textContent = '🎧';
+                elements.tabCaptureBtn.title = 'Tab connected! Click to record question';
+                
+                console.log('✅ Continuous mode active - ready to record multiple questions');
+                alert('✅ Tab audio connected!\n\nNow you can:\n1. Click 🎧 to START recording a question\n2. Click 🔴 to STOP and process\n3. Repeat for each question!\n\nNo need to re-select tab! 🎉');
+                
+            } catch (error) {
+                console.error('❌ Tab capture failed:', error);
+                if (error.name === 'NotAllowedError') {
+                    alert('Permission denied. Please:\n1. Click 🎧 again\n2. Select interview tab\n3. Check "Share audio"\n4. Click "Share"');
+                } else {
+                    alert('Tab capture failed: ' + error.message + '\n\nMake sure to:\n1. Select a tab with audio\n2. Check "Share audio" checkbox\n3. Click "Share"');
+                }
+                stopTabCapture();
+            }
+        }
+        
+        // Start recording from already-captured tab
+        function startRecording() {
+            if (!tabAudioStream) {
+                console.error('No tab stream available');
+                return;
+            }
+            
+            console.log('🔴 Starting recording...');
+            
+            // Setup media recorder
+            audioChunks = [];
+            
+            // Try audio/webm first, fallback to other formats
+            let mimeType = 'audio/webm';
+            if (!MediaRecorder.isTypeSupported(mimeType)) {
+                mimeType = 'audio/webm;codecs=opus';
+            }
+            if (!MediaRecorder.isTypeSupported(mimeType)) {
+                mimeType = ''; // Let browser choose
+            }
+            
+            mediaRecorder = new MediaRecorder(tabAudioStream, 
+                mimeType ? { mimeType: mimeType } : {}
+            );
+            console.log('MediaRecorder created with mimeType:', mimeType || 'default');
+            
+            mediaRecorder.ondataavailable = (event) => {
+                if (event.data.size > 0) {
+                    audioChunks.push(event.data);
+                    console.log('📊 Audio chunk:', event.data.size, 'bytes');
+                }
+            };
+            
+            mediaRecorder.onstop = async () => {
+                console.log('🎬 Recording stopped, processing...');
+                isRecording = false;
+                elements.tabCaptureBtn.classList.remove('listening');
+                elements.tabCaptureBtn.textContent = '🎧';
+                elements.tabCaptureBtn.title = 'Tab connected! Click to record next question';
+                await processTabAudio();
+            };
+            
+            mediaRecorder.onerror = (event) => {
+                console.error('❌ MediaRecorder error:', event.error);
+                stopRecording();
+            };
+            
+            // Start recording
+            mediaRecorder.start();
+            isRecording = true;
+            
+            // Update button
+            elements.tabCaptureBtn.classList.add('listening');
+            elements.tabCaptureBtn.textContent = '🔴';
+            elements.tabCaptureBtn.title = 'Recording... Click to stop and process';
+            hapticFeedback();
+            
+            console.log('✅ Recording started');
+        }
+        
+        // Stop recording (but keep stream for next question)
+        function stopRecording() {
+            console.log('⏹️ Stopping recording...');
+            
+            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                mediaRecorder.stop();
+            }
+            
+            isRecording = false;
+            elements.tabCaptureBtn.classList.remove('listening');
+            elements.tabCaptureBtn.textContent = '🎧';
+            elements.tabCaptureBtn.title = 'Tab connected! Click to record next question';
+        }
+        
+        // Completely stop tab capture (end stream)
+        function stopTabCapture() {
+            console.log('🛑 Stopping tab capture completely...');
+            
+            stopRecording();
+            
+            if (tabAudioStream) {
+                tabAudioStream.getTracks().forEach(track => track.stop());
+                tabAudioStream = null;
+            }
+            
+            isContinuousMode = false;
+            isCapturingTab = false;
+            isRecording = false;
+            elements.tabCaptureBtn.style.background = '#EA580C'; // Back to orange
+            elements.tabCaptureBtn.textContent = '🎧';
+            elements.tabCaptureBtn.title = 'Capture Interview Tab Audio';
+        }
+        
+        // Process captured audio
+        async function processTabAudio() {
+            if (audioChunks.length === 0) {
+                console.warn('⚠️ No audio chunks recorded');
+                alert('No audio was recorded. Make sure the tab had audio playing.\n\nTry again: Click 🎧 to record next question.');
+                return;
+            }
+            
+            console.log('📦 Creating audio blob from', audioChunks.length, 'chunks');
+            const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+            console.log('📦 Audio blob size:', audioBlob.size, 'bytes');
+            
+            // Show loading
+            elements.loadingSpinner.classList.remove('hidden');
+            elements.loadingSpinner.classList.add('flex');
+            
+            try {
+                // Send audio to backend for transcription
+                console.log('📤 Uploading audio for transcription...');
+                const formData = new FormData();
+                formData.append('audio', audioBlob, 'interview_audio.webm');
+                
+                const response = await fetch('/transcribe_audio', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                console.log('📥 Transcription result:', data);
+                
+                if (data.success && data.transcription) {
+                    console.log('✅ Transcription:', data.transcription);
+                    
+                    // Use the transcription as a voice question
+                    handleVoiceQuestion(data.transcription);
+                    
+                } else {
+                    console.error('❌ Transcription failed:', data.error);
+                    alert('Transcription failed: ' + (data.error || 'Unknown error'));
+                }
+            } catch (error) {
+                console.error('❌ Error uploading audio:', error);
+                alert('Error processing audio: ' + error.message);
+            } finally {
+                elements.loadingSpinner.classList.add('hidden');
+                elements.loadingSpinner.classList.remove('flex');
+                // Don't stop tab capture - keep stream alive for next question
+                // User can right-click button to disconnect if needed
+            }
+        }
+        
+        // Tab capture button handler
+        elements.tabCaptureBtn.addEventListener('click', () => {
+            console.log('🎧 Button clicked - Continuous:', isContinuousMode, 'Recording:', isRecording);
+            
+            if (!isContinuousMode) {
+                // First time: Initialize and get permission
+                initTabCapture();
+            } else if (isRecording) {
+                // Currently recording: Stop and process
+                stopRecording();
+            } else {
+                // Tab connected, ready to record: Start new recording
+                startRecording();
+            }
+        });
+        
+        // Add option to disconnect tab (Ctrl+Click or long press)
+        elements.tabCaptureBtn.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+            if (isContinuousMode) {
+                if (confirm('Disconnect from interview tab?\n\nYou will need to re-select the tab next time.')) {
+                    stopTabCapture();
+                    hapticFeedback();
+                }
+            }
         });
 
         // === VOICE RECOGNITION ===

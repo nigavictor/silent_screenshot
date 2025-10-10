@@ -12,10 +12,12 @@ This app silently captures screenshots on Ubuntu (X11) and sends them to Replica
 - **🆕 Context-aware follow-up questions** - Ask clarifying questions with full context
 - **🆕 Quick action buttons** - Pre-configured questions for common interview scenarios
 - **🆕 Conversation history** - Full dialogue tracking per screenshot
+- **🆕 Tab Audio Capture** 🎧 - Capture interview tab audio directly (bypasses echo cancellation!)
 - **🆕 Voice Interview Assistant** 🎤 - Capture verbal questions with speech recognition
 - **🆕 Resume/JD Context** 🎯 - Personalized answers based on your background
 - **🆕 Keyboard shortcuts** - Fast workflow with `Ctrl+Space`, `Ctrl+Enter`
 - **🆕 Copy to clipboard** - Quick copy of AI responses
+- **🆕 History search & filters** - Find past questions easily
 
 ## Setup and Running the Application
 
@@ -136,6 +138,43 @@ See [MOBILE_GUIDE.md](MOBILE_GUIDE.md) for complete mobile setup and usage guide
 # Run the test script to verify everything works
 python test_features.py
 ```
+
+## 🎧 Tab Audio Capture (NEW! - BEST SOLUTION!)
+
+**Capture interviewer's voice directly from browser tab - NO echo cancellation issues!**
+
+### How It Works:
+1. **Join interview in BROWSER** (Zoom Web, Teams Web, Google Meet)
+2. **Click 🎧 button** once to connect (button turns GREEN)
+3. **For EACH question:**
+   - Click 🎧 GREEN → Recording starts (🔴)
+   - Let interviewer ask question
+   - Click 🔴 to stop → Transcribes with Whisper AI
+   - Get personalized answer!
+4. **No re-authorization!** Button stays connected for entire interview ✨
+
+### Continuous Mode (NEW!):
+✅ **Select tab ONCE** at interview start  
+✅ **Record unlimited questions** with 2 clicks each  
+✅ **No repeated dialogs** - seamless workflow  
+✅ **Button turns GREEN** when connected  
+✅ **Right-click to disconnect** when done
+
+### Why This Works:
+- ✅ **Bypasses echo cancellation** - Digital capture, no speakers/mic
+- ✅ **No system configuration** - Works in browser
+- ✅ **Accurate transcription** - Whisper AI via Replicate
+- ✅ **Crystal clear audio** - Direct from tab, no room noise
+- ✅ **Works on any computer** - Browser-based
+
+### Requirements:
+- Browser-based interview (Zoom Web, Teams Web, Google Meet)
+- Chrome or Edge browser
+- Your existing Replicate API token
+
+See [TAB_AUDIO_CAPTURE_GUIDE.md](TAB_AUDIO_CAPTURE_GUIDE.md) for complete guide and testing instructions.
+
+---
 
 ## 🎤 Voice Interview Assistant (NEW!)
 
