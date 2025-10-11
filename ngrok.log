@@ -1,15 +1,40 @@
-t=2025-10-11T01:24:20+0300 lvl=info msg="no configuration paths supplied"
-t=2025-10-11T01:24:20+0300 lvl=info msg="using configuration at default config path" path=/home/hduser/.config/ngrok/ngrok.yml
-t=2025-10-11T01:24:20+0300 lvl=info msg="open config file" path=/home/hduser/.config/ngrok/ngrok.yml err=nil
-t=2025-10-11T01:24:20+0300 lvl=info msg="starting web service" obj=web addr=127.0.0.1:4040 allow_hosts=[]
-t=2025-10-11T01:24:21+0300 lvl=info msg="client session established" obj=tunnels.session
-t=2025-10-11T01:24:21+0300 lvl=info msg="tunnel session started" obj=tunnels.session
-t=2025-10-11T01:24:21+0300 lvl=info msg="started tunnel" obj=tunnels name=command_line addr=http://localhost:8080 url=https://tomeka-swirly-onita.ngrok-free.dev
-t=2025-10-11T01:24:23+0300 lvl=info msg=start pg=/api/tunnels id=e3d2296752a9c4eb
-t=2025-10-11T01:24:23+0300 lvl=info msg=end pg=/api/tunnels id=e3d2296752a9c4eb status=200 dur=511.856µs
-t=2025-10-11T01:24:32+0300 lvl=info msg="join connections" obj=join id=08304e9800ed l=127.0.0.1:8080 r=[2c0f:2a80:2336:fa08:b685:352a:d55a:85c4]:56506
-t=2025-10-11T01:24:34+0300 lvl=info msg="join connections" obj=join id=08c8c0457a51 l=127.0.0.1:8080 r=[2c0f:2a80:2336:fa08:b685:352a:d55a:85c4]:56506
-t=2025-10-11T01:24:34+0300 lvl=info msg="join connections" obj=join id=7ddbb6249feb l=127.0.0.1:8080 r=[2c0f:2a80:2336:fa08:b685:352a:d55a:85c4]:56506
-t=2025-10-11T01:25:13+0300 lvl=info msg="join connections" obj=join id=178eda550066 l=127.0.0.1:8080 r=[2c0f:2a80:2336:fa08:b685:352a:d55a:85c4]:56506
-t=2025-10-11T01:25:37+0300 lvl=info msg="received stop request" obj=app stopReq="{err:<nil> restart:false}"
-t=2025-10-11T01:25:37+0300 lvl=info msg="session closing" obj=tunnels.session err=nil
+t=2025-10-11T11:34:15+0300 lvl=info msg="no configuration paths supplied"
+t=2025-10-11T11:34:15+0300 lvl=info msg="using configuration at default config path" path=/home/hduser/.config/ngrok/ngrok.yml
+t=2025-10-11T11:34:15+0300 lvl=info msg="open config file" path=/home/hduser/.config/ngrok/ngrok.yml err=nil
+t=2025-10-11T11:34:15+0300 lvl=info msg="starting web service" obj=web addr=127.0.0.1:4040 allow_hosts=[]
+t=2025-10-11T11:34:16+0300 lvl=info msg="client session established" obj=tunnels.session
+t=2025-10-11T11:34:16+0300 lvl=info msg="tunnel session started" obj=tunnels.session
+t=2025-10-11T11:34:16+0300 lvl=info msg="started tunnel" obj=tunnels name=command_line addr=http://localhost:8080 url=https://tomeka-swirly-onita.ngrok-free.dev
+t=2025-10-11T11:34:18+0300 lvl=info msg=start pg=/api/tunnels id=f00e82c4b64bce20
+t=2025-10-11T11:34:18+0300 lvl=info msg=end pg=/api/tunnels id=f00e82c4b64bce20 status=200 dur=525.622µs
+t=2025-10-11T11:34:51+0300 lvl=info msg="join connections" obj=join id=a448cdd759b7 l=127.0.0.1:8080 r=105.161.149.65:4195
+t=2025-10-11T11:34:53+0300 lvl=info msg="join connections" obj=join id=fe3dce719e62 l=127.0.0.1:8080 r=105.161.149.65:4195
+t=2025-10-11T11:34:53+0300 lvl=info msg="join connections" obj=join id=0ea84c7fc299 l=127.0.0.1:8080 r=105.161.149.65:4195
+t=2025-10-11T11:35:05+0300 lvl=info msg="join connections" obj=join id=44de06bdb05e l=127.0.0.1:8080 r=105.161.149.65:4195
+t=2025-10-11T11:37:47+0300 lvl=info msg="join connections" obj=join id=3d94ecd20d8c l=127.0.0.1:8080 r=105.161.149.65:4160
+t=2025-10-11T11:37:56+0300 lvl=info msg="join connections" obj=join id=a4e619119656 l=127.0.0.1:8080 r=105.161.149.65:4171
+t=2025-10-11T11:38:05+0300 lvl=info msg="join connections" obj=join id=8476e1cb7f13 l=127.0.0.1:8080 r=105.161.149.65:4171
+t=2025-10-11T11:38:06+0300 lvl=info msg="join connections" obj=join id=91dd3c16a2cd l=127.0.0.1:8080 r=105.161.149.65:4171
+t=2025-10-11T11:38:06+0300 lvl=info msg="join connections" obj=join id=6af8668bd0d0 l=127.0.0.1:8080 r=105.161.149.65:4171
+t=2025-10-11T11:38:23+0300 lvl=info msg="join connections" obj=join id=1c680178658c l=127.0.0.1:8080 r=105.161.149.65:4171
+t=2025-10-11T11:40:18+0300 lvl=info msg="join connections" obj=join id=6c729da8f616 l=127.0.0.1:8080 r=105.161.149.65:4171
+t=2025-10-11T11:40:24+0300 lvl=info msg="join connections" obj=join id=813053e6f786 l=127.0.0.1:8080 r=105.161.149.65:4171
+t=2025-10-11T11:41:31+0300 lvl=info msg="join connections" obj=join id=05d6bf380733 l=127.0.0.1:8080 r=105.161.149.65:4171
+t=2025-10-11T11:41:40+0300 lvl=info msg="join connections" obj=join id=41903e7782e0 l=127.0.0.1:8080 r=105.161.149.65:4171
+t=2025-10-11T11:41:59+0300 lvl=info msg="join connections" obj=join id=78406c108694 l=127.0.0.1:8080 r=105.161.149.65:4171
+t=2025-10-11T11:43:32+0300 lvl=info msg="join connections" obj=join id=ef5d0a59040e l=127.0.0.1:8080 r=105.161.149.65:4171
+t=2025-10-11T11:45:03+0300 lvl=info msg="join connections" obj=join id=1f84f97755ce l=127.0.0.1:8080 r=105.161.149.65:4171
+t=2025-10-11T11:45:05+0300 lvl=info msg="join connections" obj=join id=4075a65c0033 l=127.0.0.1:8080 r=105.161.149.65:4171
+t=2025-10-11T11:45:05+0300 lvl=info msg="join connections" obj=join id=bb3549913d56 l=127.0.0.1:8080 r=105.161.149.65:4171
+t=2025-10-11T11:45:22+0300 lvl=info msg="join connections" obj=join id=ae501ff30a41 l=127.0.0.1:8080 r=105.161.149.65:4171
+t=2025-10-11T11:45:46+0300 lvl=info msg="join connections" obj=join id=a3b2d11e407a l=127.0.0.1:8080 r=105.161.149.65:4171
+t=2025-10-11T11:48:46+0300 lvl=info msg="join connections" obj=join id=3fc154183676 l=127.0.0.1:8080 r=105.161.149.65:4213
+t=2025-10-11T11:48:47+0300 lvl=info msg="join connections" obj=join id=67f19ee41347 l=127.0.0.1:8080 r=105.161.149.65:4213
+t=2025-10-11T11:48:47+0300 lvl=info msg="join connections" obj=join id=6514b7efd25e l=127.0.0.1:8080 r=105.161.149.65:4213
+t=2025-10-11T11:52:55+0300 lvl=info msg="join connections" obj=join id=e8f3893470bb l=127.0.0.1:8080 r=105.161.149.65:4213
+t=2025-10-11T11:52:56+0300 lvl=info msg="join connections" obj=join id=f5473540a0ee l=127.0.0.1:8080 r=105.161.149.65:4213
+t=2025-10-11T11:52:56+0300 lvl=info msg="join connections" obj=join id=4344b863439d l=127.0.0.1:8080 r=105.161.149.65:4213
+t=2025-10-11T11:53:15+0300 lvl=info msg="join connections" obj=join id=17f39092ce48 l=127.0.0.1:8080 r=105.161.149.65:4213
+t=2025-10-11T11:56:33+0300 lvl=info msg="join connections" obj=join id=b1a2d6056176 l=127.0.0.1:8080 r=105.161.149.65:4213
+t=2025-10-11T11:56:35+0300 lvl=info msg="join connections" obj=join id=8a312f31222e l=127.0.0.1:8080 r=105.161.149.65:4213
+t=2025-10-11T11:56:35+0300 lvl=info msg="join connections" obj=join id=c21d8b297700 l=127.0.0.1:8080 r=105.161.149.65:4213

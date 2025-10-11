@@ -77,6 +77,16 @@ class AIAptitudeSolver:
     def __init__(self):
         self.model = REPLICATE_AI_MODEL
         self.history = load_history()
+    
+    def process_replicate_response(self, prediction):
+        """Process Replicate API response, handling FileOutput objects."""
+        if isinstance(prediction, list):
+            # Filter out non-string items (like FileOutput objects) and join strings
+            text_parts = [str(item) if isinstance(item, str) else "" for item in prediction]
+            response = "".join(text_parts).strip()
+        else:
+            response = str(prediction).strip()
+        return response
 
     def run_ocr_model(self, image_path: str) -> str:
         image_hash = get_image_hash(Path(image_path))
@@ -115,11 +125,7 @@ class AIAptitudeSolver:
         print("🚀 Sending screenshot to Replicate...")
         try:
             prediction = replicate.run(self.model, input=input_data, timeout=REPLICATE_TIMEOUT)
-            # Handle prediction being a list of strings
-            if isinstance(prediction, list):
-                response = "".join(prediction).strip()
-            else:
-                response = prediction.strip()
+            response = self.process_replicate_response(prediction)
             print("✅ Response received")
 
             # Extract summary and tags from the response
@@ -205,11 +211,7 @@ class AIAptitudeSolver:
         print(f"🚀 Sending follow-up question to Replicate...")
         try:
             prediction = replicate.run(self.model, input=input_data, timeout=REPLICATE_TIMEOUT)
-            # Handle prediction being a list of strings
-            if isinstance(prediction, list):
-                response = "".join(prediction).strip()
-            else:
-                response = prediction.strip()
+            response = self.process_replicate_response(prediction)
             print("✅ Follow-up response received")
             
             # Add this conversation to the history entry
@@ -245,6 +247,121 @@ class AIAptitudeSolver:
         with open(HISTORY_FILE, "w") as f:
             for entry in self.history:
                 f.write(json.dumps(entry) + "\n")
+    
+    def combo_analyze(self, image_hash: str, question: str, resume: str = "", job_description: str = "") -> dict:
+        """Analyze a screenshot with a spoken question (combo mode)."""
+        print(f"📸🎤 combo_analyze called with hash: {image_hash[:16]}...")
+        
+        try:
+            # Find the screenshot file by hash
+            screenshot_files = sorted(SNAPS_DIR.glob("*.png"), key=lambda p: p.stat().st_mtime, reverse=True)
+            image_path = None
+            
+            print(f"🔍 Searching through {len(screenshot_files)} screenshots...")
+            
+            # Search only the 10 most recent files for performance
+            for filepath in screenshot_files[:10]:
+                try:
+                    file_hash = get_image_hash(str(filepath))
+                    if file_hash == image_hash:
+                        image_path = filepath
+                        print(f"✅ Found matching screenshot: {filepath.name}")
+                        break
+                except Exception as e:
+                    print(f"⚠️ Error hashing {filepath.name}: {e}")
+                    continue
+            
+            if not image_path:
+                print(f"❌ Screenshot not found for hash: {image_hash[:16]}...")
+                return {"error": f"Screenshot file not found for hash {image_hash[:16]}"}
+            
+            if not image_path.exists():
+                print(f"❌ Screenshot file doesn't exist: {image_path}")
+                return {"error": "Screenshot file not found"}
+            
+            # Convert image to base64
+            with open(image_path, "rb") as f:
+                image_bytes = f.read()
+            image_b64 = base64.b64encode(image_bytes).decode()
+            image_data_url = f"data:image/png;base64,{image_b64}"
+        except Exception as e:
+            print(f"❌ Error in combo_analyze (file handling): {e}")
+            import traceback
+            traceback.print_exc()
+            return {"error": f"Error loading screenshot: {str(e)}"}
+        
+        # Build context from resume and JD
+        context_parts = []
+        if resume:
+            context_parts.append(f"CANDIDATE'S RESUME:\n{resume}")
+        if job_description:
+            context_parts.append(f"JOB DESCRIPTION:\n{job_description}")
+        
+        context_text = "\n\n".join(context_parts) if context_parts else ""
+        
+        # Build comprehensive prompt
+        if context_text:
+            prompt = (
+                f"You are helping a candidate during a job interview. Here is the relevant context:\n\n"
+                f"{context_text}\n\n"
+                f"The interviewer is showing something on screen (see the image) and the candidate asks: \"{question}\"\n\n"
+                f"Please provide a concise, professional answer that:\n"
+                f"1. Analyzes what's shown in the image\n"
+                f"2. Addresses the specific question asked\n"
+                f"3. Highlights relevant experience from the resume (if applicable)\n"
+                f"4. Keeps the answer under 2 minutes when spoken\n\n"
+                f"Focus on being helpful, accurate, and interview-appropriate."
+            )
+        else:
+            prompt = (
+                f"You are helping during an interview. "
+                f"The interviewer is showing something on screen (see the image) and asks: \"{question}\"\n\n"
+                f"Please analyze the image and provide a concise, professional answer to the question."
+            )
+        
+        input_data = {
+            "prompt": prompt,
+            "image_input": [image_data_url],
+            "system_prompt": "You are an expert interview coach helping analyze visual content and answering questions professionally."
+        }
+        
+        print(f"📸🎤 Processing combo (image + question): '{question[:50]}...'")
+        try:
+            prediction = replicate.run(self.model, input=input_data, timeout=REPLICATE_TIMEOUT)
+            response = self.process_replicate_response(prediction)
+            print("✅ Combo answer generated")
+            
+            # Save to history
+            timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+            
+            # Extract summary
+            summary_lines = response.split('\n')
+            summary = summary_lines[0] if summary_lines else response
+            if len(summary) > 100:
+                summary = summary[:100] + "..."
+            
+            # Add to history as a combo entry
+            history_entry = {
+                "timestamp": timestamp,
+                "image_hash": image_hash,
+                "screenshot_path": str(image_path),
+                "summary": f"[Combo] {summary}",
+                "ai_response": response,
+                "tags": ["Combo", "Code"],  # Assume code, adjust as needed
+                "question": question  # Store the spoken question
+            }
+            add_history_entry(history_entry)
+            self.history.append(history_entry)
+            
+            return {
+                "answer": response,
+                "question": question,
+                "image_hash": image_hash,
+                "timestamp": timestamp
+            }
+        except Exception as e:
+            print("❌ Combo analysis failed:", e)
+            return {"error": f"Error: {e}"}
     
     def answer_voice_question(self, question: str, resume: str = "", job_description: str = "") -> dict:
         """Answer a verbal interview question with resume and job description context."""
@@ -288,10 +405,7 @@ class AIAptitudeSolver:
         print(f"🎤 Processing voice question: '{question[:50]}...'")
         try:
             prediction = replicate.run(self.model, input=input_data, timeout=REPLICATE_TIMEOUT)
-            if isinstance(prediction, list):
-                response = "".join(prediction).strip()
-            else:
-                response = prediction.strip()
+            response = self.process_replicate_response(prediction)
             print("✅ Voice answer generated")
             
             # Save to history
@@ -513,6 +627,34 @@ async def get_context():
     return JSONResponse(interview_context)
 
 # === Route: Answer Voice Question ===
+@app.post("/combo_snap")
+async def combo_snap(request: FollowUpRequest):
+    """Analyze screenshot with spoken question (combo mode)."""
+    print(f"📸🎤 Combo snap request received:")
+    print(f"  - image_hash: {request.image_hash}")
+    print(f"  - question: {request.question[:50] if request.question else 'None'}...")
+    
+    if not request.question or not request.question.strip():
+        print("❌ Question is empty")
+        return JSONResponse({"error": "Question cannot be empty"}, status_code=400)
+    
+    if not request.image_hash:
+        print("❌ Image hash is missing")
+        return JSONResponse({"error": "Image hash is required"}, status_code=400)
+    
+    solver = AIAptitudeSolver()
+    result = solver.combo_analyze(
+        request.image_hash,
+        request.question,
+        interview_context.get("resume", ""),
+        interview_context.get("job_description", "")
+    )
+    
+    if "error" in result:
+        return JSONResponse({"error": result["error"]}, status_code=400)
+    
+    return JSONResponse(result)
+
 @app.post("/voice_question")
 async def voice_question(request: VoiceQuestionRequest):
     if not request.question or not request.question.strip():

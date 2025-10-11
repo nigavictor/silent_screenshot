@@ -34,9 +34,13 @@ Your AI Interview Assistant now has **floating action buttons** optimized for le
 ### **Button Positions:**
 
 **Left side, bottom area (Perfect for left thumb):**
-- 🎤 **Microphone** (top button)
+- 📸🎤 **Combo** (top button)
+  - Purple → Ready
+  - Red → Recording (speak question about screenshot)
+  
+- 🎤 **Microphone** (middle button)
   - Green → Ready
-  - Red → Recording (listening to your voice)
+  - Red → Recording (voice question only)
   
 - 📸 **Screenshot** (bottom button)
   - Blue
@@ -46,8 +50,9 @@ Your AI Interview Assistant now has **floating action buttons** optimized for le
 ```
       [Screen]
          
-  🎤 ← Your thumb
-  📸 ← here!
+  📸🎤 ← Top
+  🎤  ← Middle  ← Your thumb here!
+  📸  ← Bottom
   
 [Your hand holding phone]
 ```
@@ -56,7 +61,24 @@ Your AI Interview Assistant now has **floating action buttons** optimized for le
 
 ## 🎨 **Button Behavior**
 
-### **🎤 Microphone Button (Top FAB):**
+### **📸🎤 Combo Button (Top FAB):**
+
+**States:**
+```
+Purple 📸🎤 → Tap to take screenshot + mic
+    ↓
+Red 🔴     → Recording your voice (speak question about screenshot)
+    ↓
+Purple 📸🎤 → Ready for next
+```
+
+**Visual feedback:**
+- Takes screenshot immediately
+- Changes to red when ready to speak
+- Pulsing animation when recording
+- Syncs with header combo button
+
+### **🎤 Microphone Button (Middle FAB):**
 
 **States:**
 ```

@@ -9,6 +9,7 @@ This app silently captures screenshots on Ubuntu (X11) and sends them to Replica
 - History and deduplication
 - Multi-snap (scrolling screenshot) functionality
 - Mobile-friendly web interface
+- **🆕 Combo Snap** 📸🎤 - Screenshot + voice question in one action!
 - **🆕 Context-aware follow-up questions** - Ask clarifying questions with full context
 - **🆕 Quick action buttons** - Pre-configured questions for common interview scenarios
 - **🆕 Conversation history** - Full dialogue tracking per screenshot
@@ -18,6 +19,7 @@ This app silently captures screenshots on Ubuntu (X11) and sends them to Replica
 - **🆕 Keyboard shortcuts** - Fast workflow with `Ctrl+Space`, `Ctrl+Enter`
 - **🆕 Copy to clipboard** - Quick copy of AI responses
 - **🆕 History search & filters** - Find past questions easily
+- **🆕 Mobile-optimized UI** - Compact design with left-hand FABs
 
 ## Setup and Running the Application
 

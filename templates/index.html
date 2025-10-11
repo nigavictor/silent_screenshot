@@ -449,18 +449,15 @@
                 </div>
                 
                 <!-- Main Action Buttons (Mobile Optimized) -->
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
                     <button id="takeScreenshotBtn" class="btn-mobile bg-blue-600 text-white shadow hover:bg-blue-700">
                         📸 Snap
                     </button>
+                    <button id="comboSnapBtn" class="btn-mobile bg-purple-600 text-white shadow hover:bg-purple-700">
+                        📸🎤 Combo
+                    </button>
                     <button id="refreshLatestBtn" class="btn-mobile bg-gray-600 text-white shadow hover:bg-gray-700">
-                        🔄 Refresh
-                    </button>
-                    <button id="startTimerBtn" class="btn-mobile bg-green-600 text-white shadow hover:bg-green-700">
-                        ▶️ Auto
-                    </button>
-                    <button id="stopTimerBtn" class="btn-mobile bg-red-600 text-white shadow hover:bg-red-700">
-                        ⏹️ Stop
+                        🔄 Reload
                     </button>
                 </div>
                 
@@ -599,7 +596,8 @@
             <div class="mb-3 flex gap-2 flex-wrap">
                 <button class="tag-filter bg-gray-700 hover:bg-gray-600 text-white text-xs px-2 py-1 rounded-full" data-tag="all">All</button>
                 <button class="tag-filter bg-blue-700 hover:bg-blue-600 text-white text-xs px-2 py-1 rounded-full" data-tag="Code">Code</button>
-                <button class="tag-filter bg-purple-700 hover:bg-purple-600 text-white text-xs px-2 py-1 rounded-full" data-tag="Voice">Voice</button>
+                <button class="tag-filter bg-purple-700 hover:bg-purple-600 text-white text-xs px-2 py-1 rounded-full" data-tag="Combo">Combo</button>
+                <button class="tag-filter bg-pink-700 hover:bg-pink-600 text-white text-xs px-2 py-1 rounded-full" data-tag="Voice">Voice</button>
                 <button class="tag-filter bg-green-700 hover:bg-green-600 text-white text-xs px-2 py-1 rounded-full" data-tag="MCQ">MCQ</button>
                 <button class="tag-filter bg-red-700 hover:bg-red-600 text-white text-xs px-2 py-1 rounded-full" data-tag="Error">Error</button>
             </div>
@@ -617,7 +615,12 @@
 
     <!-- Mobile Quick Access Buttons (Left side, bottom) -->
     <div class="mobile-quick-access">
-        <!-- Microphone Button (Top) -->
+        <!-- Combo Button (Top) -->
+        <button id="fabCombo" class="quick-fab bg-purple-600 text-white" title="Combo Snap">
+            📸🎤
+        </button>
+        
+        <!-- Microphone Button (Middle) -->
         <button id="fabMicrophone" class="quick-fab bg-green-600 text-white" title="Voice Question">
             🎤
         </button>
@@ -656,8 +659,6 @@
             loadingSpinner: document.getElementById('loadingSpinner'),
             aiTagsDiv: document.getElementById('aiTags'),
             takeScreenshotBtn: document.getElementById('takeScreenshotBtn'),
-            startTimerBtn: document.getElementById('startTimerBtn'),
-            stopTimerBtn: document.getElementById('stopTimerBtn'),
             refreshLatestBtn: document.getElementById('refreshLatestBtn'),
             openHistoryBtn: document.getElementById('openHistoryBtn'),
             historyPanel: document.getElementById('historyPanel'),
@@ -685,6 +686,7 @@
             // Voice and context elements
             setupContextBtn: document.getElementById('setupContextBtn'),
             voiceBtn: document.getElementById('voiceBtn'),
+            comboSnapBtn: document.getElementById('comboSnapBtn'),
             tabCaptureBtn: document.getElementById('tabCaptureBtn'),
             contextModal: document.getElementById('contextModal'),
             closeContextModal: document.getElementById('closeContextModal'),
@@ -700,6 +702,7 @@
             historySearch: document.getElementById('historySearch'),
             historyCount: document.getElementById('historyCount'),
             // Mobile FAB buttons
+            fabCombo: document.getElementById('fabCombo'),
             fabMicrophone: document.getElementById('fabMicrophone'),
             fabSnapshot: document.getElementById('fabSnapshot')
         };
@@ -1071,6 +1074,10 @@
         // Take screenshot
         elements.takeScreenshotBtn.addEventListener('click', async () => {
             hapticFeedback();
+            
+            // Hide voice answer container (if visible from combo/voice)
+            elements.voiceAnswerContainer.classList.add('hidden');
+            
             showLoading();
             try {
                 const response = await fetch('/screenshot', { method: 'POST' });
@@ -1088,31 +1095,93 @@
                 hideLoading();
             }
         });
-
-        // Timer controls
-        elements.startTimerBtn.addEventListener('click', async () => {
-            hapticFeedback();
-            try {
-                const response = await fetch('/start_screenshot_loop', { method: 'POST' });
-                const data = await response.json();
-                alert(data.message);
-            } catch (error) {
-                console.error('Error starting timer:', error);
-                alert('Error starting timer.');
+        
+        // Combo Snap Button (Screenshot + Mic)
+        let isComboMode = false;
+        let comboScreenshotHash = null;
+        
+        elements.comboSnapBtn.addEventListener('click', async () => {
+            console.log('📸🎤 Combo button clicked, isComboMode:', isComboMode);
+            
+            if (!recognition) {
+                console.error('❌ Speech recognition not available');
+                alert('Speech recognition not available. Try Chrome or Edge browser.');
+                return;
+            }
+            
+            if (!isComboMode) {
+                // Step 1: Take screenshot first
+                console.log('📸🎤 Step 1: Taking screenshot...');
+                hapticFeedback();
+                elements.comboSnapBtn.textContent = '⏳ Snapping...';
+                elements.comboSnapBtn.disabled = true;
+                
+                try {
+                    const response = await fetch('/screenshot', { method: 'POST' });
+                    const data = await response.json();
+                    console.log('📸 Screenshot response:', data);
+                    
+                    if (data.message && data.hash) {
+                        // Get the image hash directly from screenshot response
+                        comboScreenshotHash = data.hash;
+                        
+                        console.log('✅ Screenshot taken, hash:', comboScreenshotHash);
+                        
+                        // Step 2: Start voice recognition
+                        isComboMode = true;
+                        elements.comboSnapBtn.textContent = '🔴 Speak Now';
+                        elements.comboSnapBtn.classList.remove('bg-purple-600');
+                        elements.comboSnapBtn.classList.add('bg-red-600');
+                        elements.comboSnapBtn.disabled = false;
+                        
+                        console.log('🎤 Step 2: Starting voice recognition...');
+                        console.log('Recognition state before start:', {
+                            recognition: !!recognition,
+                            isListening: isListening,
+                            isComboMode: isComboMode
+                        });
+                        
+                        // Start listening
+                        try {
+                            recognition.start();
+                            console.log('✅ recognition.start() called successfully');
+                        } catch (error) {
+                            console.error('❌ Error calling recognition.start():', error);
+                            alert('Failed to start voice recognition: ' + error.message);
+                            resetComboMode();
+                        }
+                    } else {
+                        console.error('❌ Screenshot failed:', data.error);
+                        alert('Failed to take screenshot: ' + (data.error || 'Unknown error'));
+                        resetComboMode();
+                    }
+                } catch (error) {
+                    console.error('❌ Error in combo snap:', error);
+                    alert('Error taking screenshot: ' + error.message);
+                    resetComboMode();
+                }
+            } else {
+                // Stop voice recognition
+                console.log('⏹️ User clicked to stop voice recognition manually');
+                try {
+                    recognition.stop();
+                    console.log('✅ recognition.stop() called');
+                } catch (error) {
+                    console.error('❌ Error stopping recognition:', error);
+                    resetComboMode();
+                }
             }
         });
-
-        elements.stopTimerBtn.addEventListener('click', async () => {
-            hapticFeedback();
-            try {
-                const response = await fetch('/stop_screenshot_loop', { method: 'POST' });
-                const data = await response.json();
-                alert(data.message);
-            } catch (error) {
-                console.error('Error stopping timer:', error);
-                alert('Error stopping timer.');
-            }
-        });
+        
+        function resetComboMode() {
+            console.log('🔄 Resetting combo mode');
+            isComboMode = false;
+            comboScreenshotHash = null;
+            elements.comboSnapBtn.textContent = '📸🎤 Combo';
+            elements.comboSnapBtn.classList.remove('bg-red-600', 'listening');
+            elements.comboSnapBtn.classList.add('bg-purple-600');
+            elements.comboSnapBtn.disabled = false;
+        }
 
         // Refresh
         elements.refreshLatestBtn.addEventListener('click', () => {
@@ -1629,6 +1698,13 @@
                 isListening = true;
                 elements.voiceBtn.classList.add('listening');
                 elements.voiceBtn.textContent = '🔴';
+                
+                // Update combo button if in combo mode
+                if (isComboMode) {
+                    console.log('📸🎤 Combo recording started');
+                    elements.comboSnapBtn.classList.add('listening');
+                }
+                
                 hapticFeedback();
             };
 
@@ -1637,6 +1713,12 @@
                 isListening = false;
                 elements.voiceBtn.classList.remove('listening');
                 elements.voiceBtn.textContent = '🎤';
+                
+                // Reset combo button if in combo mode
+                if (isComboMode) {
+                    console.log('Combo mode ended, resetting button');
+                    resetComboMode();
+                }
             };
 
             recognition.onresult = (event) => {
@@ -1644,6 +1726,12 @@
                 const confidence = event.results[0][0].confidence;
                 console.log('🎉 SUCCESS! Heard:', transcript);
                 console.log('Confidence:', confidence);
+                
+                // Handle based on mode
+                if (isComboMode) {
+                    console.log('📸🎤 Combo mode: Processing transcript');
+                }
+                
                 handleVoiceQuestion(transcript);
             };
 
@@ -1653,6 +1741,12 @@
                 isListening = false;
                 elements.voiceBtn.classList.remove('listening');
                 elements.voiceBtn.textContent = '🎤';
+                
+                // Reset combo button if in combo mode
+                if (isComboMode) {
+                    resetComboMode();
+                }
+                
                 if (event.error !== 'no-speech') {
                     alert('Voice recognition error: ' + event.error);
                 } else {
@@ -1693,6 +1787,78 @@
             console.log('📤 Sending voice question to server:', question);
             hapticFeedback();
             
+            // Check if this is a combo mode question
+            if (isComboMode && comboScreenshotHash) {
+                console.log('📸🎤 Combo mode: Sending screenshot + question together');
+                console.log('Image hash:', comboScreenshotHash);
+                console.log('Question:', question);
+                
+                // Store hash before resetting (we need it for the request)
+                const hashToSend = comboScreenshotHash;
+                
+                // Reset combo mode
+                resetComboMode();
+                
+                // Send to combo endpoint (analyzes image + question together)
+                showLoading();
+                try {
+                    console.log('📤 Sending to /combo_snap:', {
+                        image_hash: hashToSend,
+                        question: question
+                    });
+                    
+                    const response = await fetch('/combo_snap', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ 
+                            image_hash: hashToSend,
+                            question: question 
+                        })
+                    });
+                    
+                    console.log('📥 Response status:', response.status);
+                    console.log('📥 Response headers:', response.headers.get('content-type'));
+                    
+                    if (!response.ok) {
+                        const text = await response.text();
+                        console.error('❌ Server error response:', text);
+                        throw new Error(`Server returned ${response.status}: ${text.substring(0, 200)}`);
+                    }
+                    
+                    const data = await response.json();
+                    console.log('📥 Received combo answer:', data);
+                    
+                    if (data.answer) {
+                        // Display the combo response
+                        elements.voiceQuestion.textContent = `Q: "${question}" (about screenshot)`;
+                        elements.voiceAnswer.textContent = data.answer;
+                        elements.voiceTimestamp.textContent = new Date().toLocaleString();
+                        elements.voiceAnswerContainer.classList.remove('hidden');
+                        
+                        // Also refresh history to show the new combo entry
+                        await fetchHistory();
+                        
+                        // Scroll to voice answer
+                        setTimeout(() => {
+                            elements.voiceAnswerContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }, 100);
+                        
+                        hapticFeedback();
+                        console.log('✅ Combo answer displayed successfully');
+                    } else if (data.error) {
+                        console.error('❌ Combo answer error:', data.error);
+                        alert('Error: ' + data.error);
+                    }
+                } catch (error) {
+                    console.error('❌ Error processing combo question:', error);
+                    alert('Error processing combo question: ' + error.message);
+                } finally {
+                    hideLoading();
+                }
+                return;
+            }
+            
+            // Regular voice question (not combo mode)
             // Show loading but keep voice container visible
             elements.loadingSpinner.classList.remove('hidden');
             elements.loadingSpinner.classList.add('flex');
@@ -1806,11 +1972,28 @@
         });
 
         // Clear context
-        elements.clearContextBtn.addEventListener('click', () => {
-            if (confirm('Clear resume and job description?')) {
-                elements.resumeInput.value = '';
-                elements.jobDescInput.value = '';
-                hapticFeedback();
+        elements.clearContextBtn.addEventListener('click', async () => {
+            if (confirm('Clear resume and job description? This will remove all context from the system.')) {
+                try {
+                    // Clear the text fields
+                    elements.resumeInput.value = '';
+                    elements.jobDescInput.value = '';
+                    
+                    // Send empty context to backend
+                    const response = await fetch('/update_context', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ resume: '', job_description: '' })
+                    });
+                    
+                    const data = await response.json();
+                    console.log('✅ Context cleared:', data);
+                    alert('✅ Context cleared successfully! Interview assistant will now operate without resume/JD context.');
+                    hapticFeedback();
+                } catch (error) {
+                    console.error('❌ Error clearing context:', error);
+                    alert('Error clearing context');
+                }
             }
         });
 
@@ -1840,10 +2023,15 @@
             elements.voiceBtn.click();
         });
         
+        // FAB Combo button (same as main combo button)
+        elements.fabCombo.addEventListener('click', () => {
+            elements.comboSnapBtn.click();
+        });
+        
         // Sync FAB button states with main buttons
         function syncFABStates() {
             // Sync microphone button appearance
-            if (isListening) {
+            if (isListening && !isComboMode) {
                 elements.fabMicrophone.textContent = '🔴';
                 elements.fabMicrophone.classList.add('recording');
                 elements.fabMicrophone.style.background = '#EF4444'; // Red
@@ -1851,6 +2039,22 @@
                 elements.fabMicrophone.textContent = '🎤';
                 elements.fabMicrophone.classList.remove('recording');
                 elements.fabMicrophone.style.background = '#16A34A'; // Green
+            }
+            
+            // Sync combo button appearance
+            if (isComboMode) {
+                if (isListening) {
+                    elements.fabCombo.textContent = '🔴';
+                    elements.fabCombo.classList.add('recording');
+                    elements.fabCombo.style.background = '#EF4444'; // Red
+                } else {
+                    elements.fabCombo.textContent = '🔴';
+                    elements.fabCombo.style.background = '#DC2626'; // Dark red (waiting to speak)
+                }
+            } else {
+                elements.fabCombo.textContent = '📸🎤';
+                elements.fabCombo.classList.remove('recording');
+                elements.fabCombo.style.background = '#9333EA'; // Purple
             }
         }
         

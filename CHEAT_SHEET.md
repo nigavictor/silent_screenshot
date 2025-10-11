@@ -3,9 +3,10 @@
 ## ⚡ **Essential Commands**
 
 ```bash
-./start.sh       # Start everything (daemon mode)
-./status.sh      # Check status & get URLs
-./stop.sh        # Stop everything
+./start.sh           # Start everything (daemon mode)
+./status.sh          # Check status & get URLs
+./stop.sh            # Stop everything
+./clear_context.sh   # Clear resume/JD context
 ```
 
 ---
@@ -26,16 +27,24 @@
 ### **Header Buttons:**
 | Button | Function |
 |--------|----------|
-| 🎯 | Context (Victor's resume) |
-| 🎧 Orange→Green→Red | Tab audio (connect→ready→recording) |
-| 🎤 | Your mic (practice) |
-| 📸 | Screenshot |
+| 🎯 | Context (resume/JD) |
+| 🎧 Orange→Green→Red | Tab audio (interviewer's voice) |
+| 🎤 | Your mic (verbal questions) |
+| 📸 | Screenshot only |
 | 🕓 | History |
+
+### **Main Action Buttons:**
+| Button | Function |
+|--------|----------|
+| 📸 Snap | Take screenshot & analyze |
+| 📸🎤 Combo | Screenshot + speak question |
+| 🔄 Reload | Reload latest response |
 
 ### **📱 Mobile FABs (Left Bottom - NEW!):**
 ```
-🎤 (Top FAB)     - Microphone (speak questions)
-📸 (Bottom FAB)  - Screenshot
+📸🎤 (Top)      - Combo (screenshot + speak)
+🎤 (Middle)     - Microphone (speak only)
+📸 (Bottom)     - Screenshot (visual only)
 
 Position: Bottom-left corner
 Perfect for: Left thumb reach! 👍
@@ -63,6 +72,12 @@ Each question: GREEN → 🔴 Record → 🔴 Stop → Answer
 
 ## 🎯 **Interview Workflows**
 
+### **Visual + Verbal (Combo):**
+```
+📸🎤 Combo → 🔴 Speak question → Get answer → Respond
+Time: ~30 sec | Best for: "Explain this code"
+```
+
 ### **Code Question:**
 ```
 📸 Screenshot → Review → Quick Action → Respond
@@ -72,6 +87,8 @@ Each question: GREEN → 🔴 Record → 🔴 Stop → Answer
 ```
 🎧 Record → Answer → Respond
 OR
+🎤 Mic → Speak → Answer → Respond
+OR
 Type question → Answer → Respond
 ```
 
@@ -79,8 +96,10 @@ Type question → Answer → Respond
 
 ## ⏱️ **Timing**
 
+- Combo (📸🎤): 25-35 sec (fastest for visual+verbal!)
 - Tab audio: 25-45 sec
 - Screenshot: 15-30 sec
+- Voice/Mic: 15-30 sec
 - Typing: 15-30 sec
 - Quick Actions: Instant
 
