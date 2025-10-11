@@ -1,0 +1,15 @@
+t=2025-10-11T01:24:20+0300 lvl=info msg="no configuration paths supplied"
+t=2025-10-11T01:24:20+0300 lvl=info msg="using configuration at default config path" path=/home/hduser/.config/ngrok/ngrok.yml
+t=2025-10-11T01:24:20+0300 lvl=info msg="open config file" path=/home/hduser/.config/ngrok/ngrok.yml err=nil
+t=2025-10-11T01:24:20+0300 lvl=info msg="starting web service" obj=web addr=127.0.0.1:4040 allow_hosts=[]
+t=2025-10-11T01:24:21+0300 lvl=info msg="client session established" obj=tunnels.session
+t=2025-10-11T01:24:21+0300 lvl=info msg="tunnel session started" obj=tunnels.session
+t=2025-10-11T01:24:21+0300 lvl=info msg="started tunnel" obj=tunnels name=command_line addr=http://localhost:8080 url=https://tomeka-swirly-onita.ngrok-free.dev
+t=2025-10-11T01:24:23+0300 lvl=info msg=start pg=/api/tunnels id=e3d2296752a9c4eb
+t=2025-10-11T01:24:23+0300 lvl=info msg=end pg=/api/tunnels id=e3d2296752a9c4eb status=200 dur=511.856µs
+t=2025-10-11T01:24:32+0300 lvl=info msg="join connections" obj=join id=08304e9800ed l=127.0.0.1:8080 r=[2c0f:2a80:2336:fa08:b685:352a:d55a:85c4]:56506
+t=2025-10-11T01:24:34+0300 lvl=info msg="join connections" obj=join id=08c8c0457a51 l=127.0.0.1:8080 r=[2c0f:2a80:2336:fa08:b685:352a:d55a:85c4]:56506
+t=2025-10-11T01:24:34+0300 lvl=info msg="join connections" obj=join id=7ddbb6249feb l=127.0.0.1:8080 r=[2c0f:2a80:2336:fa08:b685:352a:d55a:85c4]:56506
+t=2025-10-11T01:25:13+0300 lvl=info msg="join connections" obj=join id=178eda550066 l=127.0.0.1:8080 r=[2c0f:2a80:2336:fa08:b685:352a:d55a:85c4]:56506
+t=2025-10-11T01:25:37+0300 lvl=info msg="received stop request" obj=app stopReq="{err:<nil> restart:false}"
+t=2025-10-11T01:25:37+0300 lvl=info msg="session closing" obj=tunnels.session err=nil

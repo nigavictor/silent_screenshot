@@ -1,116 +1,22 @@
 INFO:     Will watch for changes in these directories: ['/home/hduser/projects/silent_screenshot']
 INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
-INFO:     Started reloader process [468402] using StatReload
-INFO:     Started server process [468405]
+INFO:     Started reloader process [497023] using StatReload
+INFO:     Started server process [497028]
 INFO:     Waiting for application startup.
 INFO:     Application startup complete.
-INFO:     192.168.1.181:36588 - "GET / HTTP/1.1" 200 OK
-INFO:     192.168.1.181:36602 - "GET /history HTTP/1.1" 200 OK
-INFO:     192.168.1.181:36616 - "GET /get_context HTTP/1.1" 200 OK
-🖼️ Duplicate image hash found. Returning historical response for 96399672...
-INFO:     192.168.1.181:36588 - "GET /ai HTTP/1.1" 200 OK
-INFO:     127.0.0.1:54062 - "GET / HTTP/1.1" 200 OK
-INFO:     127.0.0.1:54078 - "GET /history HTTP/1.1" 200 OK
-INFO:     127.0.0.1:54092 - "GET /get_context HTTP/1.1" 200 OK
-🖼️ Duplicate image hash found. Returning historical response for 96399672...
-INFO:     127.0.0.1:54062 - "GET /ai HTTP/1.1" 200 OK
-🎤 Processing voice question: 'why do you want to work with us...'
-✅ Voice answer generated
-INFO:     127.0.0.1:37844 - "POST /voice_question HTTP/1.1" 200 OK
-INFO:     127.0.0.1:37844 - "GET /.well-known/appspecific/com.chrome.devtools.json HTTP/1.1" 404 Not Found
-🎤 Processing voice question: 'is giving this job what is the first thing you'll ...'
-✅ Voice answer generated
-INFO:     127.0.0.1:55022 - "POST /voice_question HTTP/1.1" 200 OK
-WARNING:  StatReload detected changes in 'ai_viewer.py'. Reloading...
+INFO:     2c0f:2a80:2336:fa08:b685:352a:d55a:85c4:0 - "GET / HTTP/1.1" 200 OK
+🖼️ Duplicate image hash found. Returning historical response for 892a2877...
+INFO:     2c0f:2a80:2336:fa08:b685:352a:d55a:85c4:0 - "GET /ai HTTP/1.1" 200 OK
+INFO:     2c0f:2a80:2336:fa08:b685:352a:d55a:85c4:0 - "GET /get_context HTTP/1.1" 200 OK
+INFO:     2c0f:2a80:2336:fa08:b685:352a:d55a:85c4:0 - "GET /history HTTP/1.1" 200 OK
+Saved /home/hduser/projects/silent_screenshot/snaps/snap_2025-10-11_01-25-13.png
+INFO:     2c0f:2a80:2336:fa08:b685:352a:d55a:85c4:0 - "POST /screenshot HTTP/1.1" 200 OK
+🚀 Sending screenshot to Replicate...
+✅ Response received
+INFO:     2c0f:2a80:2336:fa08:b685:352a:d55a:85c4:0 - "GET /ai HTTP/1.1" 200 OK
+INFO:     2c0f:2a80:2336:fa08:b685:352a:d55a:85c4:0 - "GET /history HTTP/1.1" 200 OK
 INFO:     Shutting down
 INFO:     Waiting for application shutdown.
 INFO:     Application shutdown complete.
-INFO:     Finished server process [468405]
-INFO:     Started server process [470965]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  StatReload detected changes in 'ai_viewer.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [470965]
-INFO:     Started server process [471026]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  StatReload detected changes in 'ai_viewer.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [471026]
-INFO:     Started server process [471687]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-INFO:     127.0.0.1:36452 - "GET / HTTP/1.1" 200 OK
-INFO:     127.0.0.1:36460 - "GET /history HTTP/1.1" 200 OK
-INFO:     127.0.0.1:36470 - "GET /get_context HTTP/1.1" 200 OK
-INFO:     127.0.0.1:36474 - "GET /.well-known/appspecific/com.chrome.devtools.json HTTP/1.1" 404 Not Found
-🖼️ Duplicate image hash found. Returning historical response for 96399672...
-INFO:     127.0.0.1:36452 - "GET /ai HTTP/1.1" 200 OK
-INFO:     127.0.0.1:56770 - "GET / HTTP/1.1" 200 OK
-INFO:     127.0.0.1:56770 - "GET /.well-known/appspecific/com.chrome.devtools.json HTTP/1.1" 404 Not Found
-INFO:     127.0.0.1:56784 - "GET /history HTTP/1.1" 200 OK
-INFO:     127.0.0.1:56790 - "GET /get_context HTTP/1.1" 200 OK
-INFO:     127.0.0.1:56784 - "GET /favicon.ico HTTP/1.1" 404 Not Found
-🖼️ Duplicate image hash found. Returning historical response for 96399672...
-INFO:     127.0.0.1:56770 - "GET /ai HTTP/1.1" 200 OK
-🎤 Transcribing audio file (40280 bytes)...
-❌ Transcription failed: ReplicateError Details:
-title: Input validation failed
-status: 422
-detail: - input.model: model must be one of the following: "large-v3"
-
-INFO:     127.0.0.1:47308 - "POST /transcribe_audio HTTP/1.1" 500 Internal Server Error
-WARNING:  StatReload detected changes in 'ai_viewer.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [471687]
-INFO:     Started server process [472684]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  StatReload detected changes in 'ai_viewer.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [472684]
-INFO:     Started server process [472754]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-INFO:     127.0.0.1:52564 - "GET / HTTP/1.1" 200 OK
-INFO:     127.0.0.1:52564 - "GET /.well-known/appspecific/com.chrome.devtools.json HTTP/1.1" 404 Not Found
-INFO:     127.0.0.1:52570 - "GET /history HTTP/1.1" 200 OK
-INFO:     127.0.0.1:52580 - "GET /get_context HTTP/1.1" 200 OK
-INFO:     127.0.0.1:52582 - "GET /favicon.ico HTTP/1.1" 404 Not Found
-🖼️ Duplicate image hash found. Returning historical response for 96399672...
-INFO:     127.0.0.1:52564 - "GET /ai HTTP/1.1" 200 OK
-🎤 Transcribing audio file (68803 bytes)...
-✅ Transcribed: ' Tell us about your experience with data engineering using Azure services....'
-INFO:     127.0.0.1:47700 - "POST /transcribe_audio HTTP/1.1" 200 OK
-🎤 Processing voice question: 'Tell us about your experience with data engineerin...'
-✅ Voice answer generated
-INFO:     127.0.0.1:47700 - "POST /voice_question HTTP/1.1" 200 OK
-INFO:     127.0.0.1:59468 - "GET / HTTP/1.1" 200 OK
-INFO:     127.0.0.1:59468 - "GET /.well-known/appspecific/com.chrome.devtools.json HTTP/1.1" 404 Not Found
-INFO:     127.0.0.1:59470 - "GET /history HTTP/1.1" 200 OK
-INFO:     127.0.0.1:59482 - "GET /get_context HTTP/1.1" 200 OK
-INFO:     127.0.0.1:59494 - "GET /favicon.ico HTTP/1.1" 404 Not Found
-🖼️ Duplicate image hash found. Returning historical response for 96399672...
-INFO:     127.0.0.1:59468 - "GET /ai HTTP/1.1" 200 OK
-INFO:     127.0.0.1:45688 - "GET / HTTP/1.1" 200 OK
-INFO:     127.0.0.1:45688 - "GET /.well-known/appspecific/com.chrome.devtools.json HTTP/1.1" 404 Not Found
-INFO:     127.0.0.1:45720 - "GET /history HTTP/1.1" 200 OK
-INFO:     127.0.0.1:45734 - "GET /get_context HTTP/1.1" 200 OK
-INFO:     127.0.0.1:45734 - "GET /favicon.ico HTTP/1.1" 404 Not Found
-🖼️ Duplicate image hash found. Returning historical response for 96399672...
-INFO:     127.0.0.1:45704 - "GET /ai HTTP/1.1" 200 OK
-🎤 Transcribing audio file (69642 bytes)...
-✅ Transcribed: ' Tell us about your experience with data engineering using Azure services....'
-INFO:     127.0.0.1:39558 - "POST /transcribe_audio HTTP/1.1" 200 OK
-🎤 Processing voice question: 'Tell us about your experience with data engineerin...'
-✅ Voice answer generated
-INFO:     127.0.0.1:39558 - "POST /voice_question HTTP/1.1" 200 OK
+INFO:     Finished server process [497028]
+INFO:     Stopping reloader process [497023]

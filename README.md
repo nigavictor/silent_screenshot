@@ -51,26 +51,54 @@ Install the required Python packages:
 pip install fastapi uvicorn mss python-dotenv replicate Pillow jinja2 python-multipart
 ```
 
-### 3. Running the FastAPI Web Application
-After setting up the environment and installing dependencies, run the FastAPI server from your project root directory with the virtual environment activated:
+### 3. Running the Application
 
+**Recommended Method (All Services - Daemonized):**
 ```bash
+./start.sh
+```
+
+This script will:
+- ✅ Start the local server (port 8080)
+- ✅ Start ngrok tunnel (HTTPS for phone)
+- ✅ Show you the URLs for computer and phone
+- ✅ Enable ALL features (including audio on phone!)
+- ✅ Run in background (terminal can be closed)
+
+**Check Status:**
+```bash
+./status.sh
+```
+
+**Stop All Services:**
+```bash
+./stop.sh
+```
+
+**Manual Method (Advanced Users):**
+```bash
+source venv/bin/activate
 uvicorn ai_viewer:app --host 0.0.0.0 --port 8080 --reload
 ```
 
-*   `uvicorn`: The ASGI server that runs your FastAPI application.
-*   `ai_viewer`: Refers to your `ai_viewer.py` file.
-*   `app`: Refers to the `FastAPI()` instance named `app` within `ai_viewer.py`.
-*   `--host 0.0.0.0`: Makes the application accessible from other devices on your local network.
-*   `--port 8080`: Sets the application to run on port 8080.
-*   `--reload`: (For development) Automatically restarts the server when code changes are detected.
-
 ### 4. Accessing the Application
-Once the server starts, open your web browser and navigate to:
 
-`http://YOUR_MACHINE_IP_ADDRESS:8080`
+**On Computer:**
+```
+http://localhost:8080
+```
 
-Replace `YOUR_MACHINE_IP_ADDRESS` with the actual IP address of the machine where you're running the server (e.g., `192.168.1.100` or `127.0.0.1` for local access).
+**On Phone (Full Features with ngrok):**
+```
+https://xxxx.ngrok-free.app
+(URL shown when you run ./start.sh)
+```
+
+**On Phone (LAN - Limited Features):**
+```
+http://YOUR_MACHINE_IP:8080
+(No audio features without HTTPS)
+```
 
 ### 5. Controlling the Screenshot Loop
 The continuous background screenshot task is managed by the FastAPI application. **Do NOT run `python background_screenshot_task.py` manually in a separate terminal if you intend to control it via the UI.**
@@ -81,38 +109,91 @@ Use the buttons in the web interface:
 
 Enjoy your AI Silent Screenshot Assistant!
 
+---
+
+## 🌟 **Quick Start (Recommended)**
+
+For the best experience (especially if you might share your PC screen during interviews):
+
+```bash
+# Start all services (runs in background)
+./start.sh
+```
+
+**This gives you:**
+- ✅ PC access: `http://localhost:8080` (all features)
+- ✅ Phone access: `https://xxxx.ngrok-free.app` (ALL features including audio!)
+- ✅ No certificate warnings
+- ✅ Tab audio capture works on phone
+- ✅ Voice recognition works on phone
+- ✅ Runs in background (terminal can be closed!)
+
+**Manage services:**
+```bash
+./status.sh    # Check status and URLs
+./stop.sh      # Stop all services
+```
+
+See [NGROK_SETUP_GUIDE.md](NGROK_SETUP_GUIDE.md) for detailed setup instructions.
+
+---
+
 ## 🎯 Interview Mode Features
 
 The app now includes powerful features specifically designed for interview scenarios! See [INTERVIEW_MODE.md](INTERVIEW_MODE.md) for detailed guide.
 
 ## 📱 Mobile Access (Recommended for Interviews!)
 
-Access the app from your phone over your local network for a hands-free interview experience!
+Access the app from your phone with **FULL audio features** using ngrok!
 
-### Quick Mobile Setup:
+### **Quick Mobile Setup (RECOMMENDED - Full Features):**
+```bash
+./start.sh
+```
+
+This script will:
+- ✅ Start the local server (port 8080)
+- ✅ Start ngrok tunnel (HTTPS)
+- ✅ Show ngrok URL for your phone
+- ✅ Enable ALL features on phone (including 🎧 audio!)
+- ✅ Run in background (terminal can be closed!)
+
+**Then on phone:**
+- Open the ngrok URL (https://xxxx.ngrok-free.app)
+- ✅ Tab audio capture works!
+- ✅ Voice recognition works!
+- ✅ All features enabled!
+
+**Why ngrok?**
+- ✅ Real HTTPS (no certificate warnings)
+- ✅ Works on any network
+- ✅ Enables audio features on phone
+- ✅ Free tier sufficient for interviews
+- ✅ One command setup
+
+See [NGROK_SETUP_GUIDE.md](NGROK_SETUP_GUIDE.md) for complete ngrok setup.
+
+### Alternative: Local Network (Limited Features)
 ```bash
 ./mobile_setup.sh
 ```
 
-This script will:
-- ✅ Find your computer's IP address
-- ✅ Check firewall settings
-- ✅ Start the server
-- ✅ Show connection URL for your phone
+Access on phone: `http://YOUR_IP:8080`
 
-**Or manually:**
-1. Find your IP: `hostname -I | awk '{print $1}'`
-2. Start server: `uvicorn ai_viewer:app --host 0.0.0.0 --port 8080 --reload`
-3. On phone: Open `http://YOUR_IP:8080`
+**Note:** No audio features (no HTTPS)
+- ✅ Screenshot, typing, Quick Actions work
+- ❌ Tab audio capture, voice don't work
 
 **Mobile Features:**
 - 📱 Touch-optimized interface (48px buttons)
+- 👍 **Left-hand floating buttons** (📸 & 🎧 at bottom-left for easy thumb access!)
 - 👆 Pull-to-refresh gesture
 - ◀️▶️ Swipe gestures for history
 - 📌 Sticky Quick Action buttons
 - ⚡ Haptic feedback
 - 🔌 Connection status indicator
 - 📵 No-zoom design for better UX
+- 🎯 One-handed operation optimized
 
 See [MOBILE_GUIDE.md](MOBILE_GUIDE.md) for complete mobile setup and usage guide.
 

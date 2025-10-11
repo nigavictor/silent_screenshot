@@ -294,10 +294,36 @@ class AIAptitudeSolver:
                 response = prediction.strip()
             print("✅ Voice answer generated")
             
+            # Save to history
+            timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+            
+            # Create a unique hash for voice questions (use question text)
+            import hashlib
+            question_hash = hashlib.sha256(question.encode()).hexdigest()
+            
+            # Extract summary (first line or first 100 chars)
+            summary_lines = response.split('\n')
+            summary = summary_lines[0] if summary_lines else response
+            if len(summary) > 100:
+                summary = summary[:100] + "..."
+            
+            # Add to history
+            history_entry = {
+                "timestamp": timestamp,
+                "image_hash": f"voice_{question_hash}",  # Unique identifier for voice questions
+                "screenshot_path": "N/A (voice question)",
+                "summary": f"[Voice Q] {summary}",
+                "ai_response": response,
+                "tags": ["Voice"],
+                "question": question  # Store the original question
+            }
+            add_history_entry(history_entry)
+            self.history.append(history_entry)
+            
             return {
                 "answer": response,
                 "question": question,
-                "timestamp": datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+                "timestamp": timestamp
             }
         except Exception as e:
             print("❌ Voice question failed:", e)
