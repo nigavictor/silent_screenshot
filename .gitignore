@@ -6,3 +6,32 @@ snaps/
 *.sqlite
 *.db
 .history/
+
+# Logs
+*.log
+server.log
+ngrok.log
+
+# PID files
+*.pid
+.server.pid
+.ngrok.pid
+
+# Context and history (may contain personal info)
+interview_context.json
+history.jsonl
+
+# SSL certificates (if generated)
+ssl/
+*.pem
+*.key
+*.crt
+*.csr
+
+# Temporary files
+*.tmp
+*.temp
+
+# OS specific
+.DS_Store
+Thumbs.db
