@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        button { padding: 15px 30px; margin: 10px; font-size: 18px; }
+        .status { margin: 20px 0; padding: 10px; background-color: #f0f0f0; }
+    </style>
+</head>
+<body>
+    <h1>Simple Test</h1>
+    <button id="testBtn">Test Button</button>
+    <button id="voiceBtn">🎤 Voice</button>
+    <div id="status" class="status">Ready</div>
+    <div id="result"></div>
+
+    <script>
+        console.log('🔄 Script loaded');
+        
+        // Test basic functionality
+        document.getElementById('testBtn').addEventListener('click', () => {
+            console.log('✅ Test button clicked');
+            document.getElementById('status').textContent = 'Test button works!';
+        });
+        
+        // Test voice functionality
+        let mediaRecorder = null;
+        let isRecording = false;
+        
+        async function initAudio() {
+            try {
+                console.log('🔄 Initializing audio...');
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(stream);
+                console.log('✅ Audio initialized');
+                document.getElementById('status').textContent = 'Audio ready';
+                return true;
+            } catch (error) {
+                console.error('❌ Audio failed:', error);
+                document.getElementById('status').textContent = 'Audio failed: ' + error.message;
+                return false;
+            }
+        }
+        
+        document.getElementById('voiceBtn').addEventListener('click', async () => {
+            console.log('🎤 Voice button clicked');
+            
+            if (!mediaRecorder) {
+                console.log('🔄 Initializing audio...');
+                const success = await initAudio();
+                if (!success) return;
+            }
+            
+            if (isRecording) {
+                console.log('⏹️ Stopping recording');
+                mediaRecorder.stop();
+                isRecording = false;
+                document.getElementById('voiceBtn').textContent = '🎤 Voice';
+                document.getElementById('status').textContent = 'Recording stopped';
+            } else {
+                console.log('🎤 Starting recording');
+                mediaRecorder.start();
+                isRecording = true;
+                document.getElementById('voiceBtn').textContent = '⏹️ Stop';
+                document.getElementById('status').textContent = 'Recording...';
+            }
+        });
+        
+        console.log('✅ Scripts loaded');
+    </script>
+</body>
+</html>

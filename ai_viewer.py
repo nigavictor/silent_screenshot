@@ -16,8 +16,20 @@ from typing import List
 from pydantic import BaseModel
 import httpx
 import tempfile
+import hashlib
+from azure_speech_server import initialize_azure_speech, get_azure_speech_status, recognize_speech_from_audio
+
+# Pydantic models
+class LatencyData(BaseModel):
+    totalLatency: float
+    networkLatency: float
+    displayLatency: float
+    mode: str
+    timestamp: int
 
 from screenshot_utils import take_screenshot, get_image_hash, stitch_images
+from PIL import Image
+import io
 
 # === Load environment variables ===
 load_dotenv()
@@ -30,21 +42,174 @@ os.environ["REPLICATE_API_TOKEN"] = REPLICATE_API_TOKEN
 
 # === FastAPI app ===
 app = FastAPI()
+
+# Initialize Azure Speech SDK
+print("🔄 Initializing Azure Speech SDK...")
+azure_speech_initialized = initialize_azure_speech()
+if azure_speech_initialized:
+    print("✅ Azure Speech SDK ready")
+else:
+    print("❌ Azure Speech SDK failed to initialize")
+
+# Add compression middleware
+from fastapi.middleware.gzip import GZipMiddleware
+app.add_middleware(GZipMiddleware, minimum_size=1000)
 SNAPS_DIR = Path(__file__).parent / "snaps"
 HISTORY_FILE = Path(__file__).parent / "history.jsonl"
 CONTEXT_FILE = Path(__file__).parent / "interview_context.json"
+LATENCY_FILE = Path(__file__).parent / "latency_data.json"
 
 # Mount static files (CSS, JS) and templates
 app.mount("/static", StaticFiles(directory="static"), name="static")
+
+# Serve Azure Speech files
+@app.get("/azure_speech_config.js")
+async def get_azure_speech_config():
+    return FileResponse("azure_speech_config.js")
+
+@app.get("/azure_speech_recognition.js")
+async def get_azure_speech_recognition():
+    return FileResponse("azure_speech_recognition.js")
+
+@app.get("/test_azure_speech.html")
+async def get_test_azure_speech():
+    return FileResponse("test_azure_speech.html")
+
+@app.get("/simple_sdk_test.html")
+async def get_simple_sdk_test():
+    return FileResponse("simple_sdk_test.html")
+
+@app.get("/alternative_sdk_test.html")
+async def get_alternative_sdk_test():
+    return FileResponse("alternative_sdk_test.html")
+
+@app.get("/manual_sdk_test.html")
+async def get_manual_sdk_test():
+    return FileResponse("manual_sdk_test.html")
+
+@app.get("/voice_debug_test.html")
+async def get_voice_debug_test():
+    return FileResponse("voice_debug_test.html")
+
+@app.get("/simple_test.html")
+async def get_simple_test():
+    return FileResponse("simple_test.html")
+
+@app.get("/working_voice_test.html")
+async def get_working_voice_test():
+    return FileResponse("working_voice_test.html")
+
+@app.get("/comprehensive_test.html")
+async def get_comprehensive_test():
+    return FileResponse("comprehensive_test.html")
+
+@app.get("/azure_speech_status")
+async def get_azure_speech_status_endpoint():
+    """Get Azure Speech SDK status"""
+    return get_azure_speech_status()
+
+@app.post("/recognize_speech")
+async def recognize_speech_endpoint(audio_file: UploadFile = File(...)):
+    """Recognize speech from uploaded audio file"""
+    try:
+        # Read audio data
+        audio_data = await audio_file.read()
+        
+        # Recognize speech
+        transcript = await recognize_speech_from_audio(audio_data)
+        
+        if transcript:
+            return {"success": True, "transcript": transcript}
+        else:
+            return {"success": False, "error": "No speech recognized"}
+            
+    except Exception as error:
+        return {"success": False, "error": str(error)}
 templates = Jinja2Templates(directory="templates")
 
 screenshot_task_process = None # To hold the background screenshot process
+
 
 # Interview context storage
 interview_context = {
     "resume": "",
     "job_description": ""
 }
+
+# Load latency data if exists
+def load_latency_data():
+    if LATENCY_FILE.exists():
+        try:
+            with open(LATENCY_FILE, 'r') as f:
+                return json.load(f)
+        except Exception as e:
+            print(f"Error loading latency data: {e}")
+            return []
+    return []
+
+# Save latency data
+def save_latency_data(data):
+    try:
+        with open(LATENCY_FILE, 'w') as f:
+            json.dump(data, f, indent=2)
+        
+        # Auto-export to project folder with timestamp
+        export_latency_data(data)
+    except Exception as e:
+        print(f"Error saving latency data: {e}")
+
+# Auto-export latency data to project folder
+def export_latency_data(data):
+    try:
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        export_file = Path(__file__).parent / f"latency_export_{timestamp}.json"
+        
+        with open(export_file, 'w') as f:
+            json.dump(data, f, indent=2)
+        
+        print(f"✅ Latency data auto-exported to: {export_file}")
+        
+        # Also create a latest export file
+        latest_export = Path(__file__).parent / "latency_latest.json"
+        with open(latest_export, 'w') as f:
+            json.dump(data, f, indent=2)
+            
+    except Exception as e:
+        print(f"Error auto-exporting latency data: {e}")
+
+# Optimize image for AI processing - AGGRESSIVE COMPRESSION
+def optimize_image_for_ai(image_path, max_width=1280, max_height=720, quality=60):
+    """Optimize image size and quality for AI processing"""
+    try:
+        with Image.open(image_path) as img:
+            # Get original size
+            original_size = os.path.getsize(image_path)
+            
+            # Resize if too large
+            if img.width > max_width or img.height > max_height:
+                img.thumbnail((max_width, max_height), Image.Resampling.LANCZOS)
+                print(f"📏 Resized image from {img.width}x{img.height} to {max_width}x{max_height}")
+            
+            # Convert to RGB if necessary
+            if img.mode != 'RGB':
+                img = img.convert('RGB')
+            
+            # Save optimized version
+            optimized_path = str(image_path).replace('.png', '_optimized.jpg')
+            img.save(optimized_path, 'JPEG', quality=quality, optimize=True)
+            
+            # Get optimized size
+            optimized_size = os.path.getsize(optimized_path)
+            compression_ratio = (original_size - optimized_size) / original_size * 100
+            
+            print(f"🗜️ Image optimized: {original_size/1024:.1f}KB → {optimized_size/1024:.1f}KB ({compression_ratio:.1f}% reduction)")
+            
+            return optimized_path
+            
+    except Exception as e:
+        print(f"Error optimizing image: {e}")
+        return image_path  # Return original if optimization fails
+
 
 # Load interview context if exists
 def load_interview_context():
@@ -77,6 +242,28 @@ class AIAptitudeSolver:
     def __init__(self):
         self.model = REPLICATE_AI_MODEL
         self.history = load_history()
+        self.cache = {}  # Simple in-memory cache
+    
+    def get_conversation_context(self, limit=5):
+        """Get recent conversation history for context"""
+        if not self.history:
+            return ""
+        
+        # Get the most recent entries (limit to avoid token limits)
+        recent_entries = self.history[-limit:] if len(self.history) > limit else self.history
+        
+        conversation_parts = []
+        for entry in recent_entries:
+            if entry.get("question") and entry.get("ai_response"):
+                # Format: Q: [question] A: [response]
+                conversation_parts.append(f"Q: {entry['question']}\nA: {entry['ai_response'][:200]}...")
+            elif entry.get("summary") and entry.get("ai_response"):
+                # For screenshot-based entries
+                conversation_parts.append(f"Previous: {entry['summary']}\nResponse: {entry['ai_response'][:200]}...")
+        
+        if conversation_parts:
+            return "RECENT CONVERSATION:\n" + "\n\n".join(conversation_parts) + "\n\n"
+        return ""
     
     def process_replicate_response(self, prediction):
         """Process Replicate API response, handling FileOutput objects."""
@@ -104,10 +291,14 @@ class AIAptitudeSolver:
         image_b64 = base64.b64encode(image_bytes).decode()
         image_data_url = f"data:image/png;base64,{image_b64}"
 
+        # Get conversation history for context
+        conversation_context = self.get_conversation_context(limit=3)
+        
         # Prepare prompt and inputs
         input_data = {
             "prompt": (
                 "You are an assistant helping someone prepare for aptitude tests, job interviews, or coding challenges. "
+                f"{conversation_context}"
                 "Analyze the image carefully. "
                 "If code is present, your primary task is to explain what the code does, its purpose, and how it works, even if no explicit question is asked. "
                 "If there is also an explicit question related to the code, answer that question based on the code provided. "
@@ -195,17 +386,17 @@ class AIAptitudeSolver:
         context_text = "\n".join(context_messages) if context_messages else "No previous conversation."
         
         prompt = (
-            f"You are continuing a conversation about this image. Here's the context:\n\n"
+            f"You're continuing a chat about this image. Here's what we talked about before:\n\n"
             f"{context_text}\n\n"
-            f"The user now asks: {question}\n\n"
-            f"Please provide a helpful, concise response based on the image and conversation context. "
-            f"If the question is about clarification, simplification, examples, or deeper explanation, focus on that aspect."
+            f"Now they're asking: {question}\n\n"
+            f"Give a helpful, simple answer about the image. Use easy words and explain things clearly. "
+            f"If they want more details or examples, focus on that."
         )
         
         input_data = {
             "prompt": prompt,
             "image_input": [image_data_url],
-            "system_prompt": "You are a helpful test prep and coding interview tutor having a conversation with a student."
+            "system_prompt": "You are a friendly coding interview helper. Use simple, clear language that anyone can understand. Explain technical concepts in plain English. Keep responses conversational and easy to follow."
         }
         
         print(f"🚀 Sending follow-up question to Replicate...")
@@ -248,11 +439,31 @@ class AIAptitudeSolver:
             for entry in self.history:
                 f.write(json.dumps(entry) + "\n")
     
-    def combo_analyze(self, image_hash: str, question: str, resume: str = "", job_description: str = "") -> dict:
+    async def combo_analyze(self, image_hash: str, question: str, resume: str = "", job_description: str = "") -> dict:
         """Analyze a screenshot with a spoken question (combo mode)."""
         print(f"📸🎤 combo_analyze called with hash: {image_hash[:16]}...")
         
         try:
+            # Set timeout for AI processing (30 seconds - faster failure)
+            return await asyncio.wait_for(
+                self._combo_analyze_internal(image_hash, question, resume, job_description),
+                timeout=30.0
+            )
+        except asyncio.TimeoutError:
+            print("⏰ AI processing timeout (30s)")
+            return {"error": "AI processing timeout - please try again"}
+        except Exception as e:
+            print(f"❌ Error in combo_analyze: {e}")
+            return {"error": f"Analysis failed: {str(e)}"}
+    
+    async def _combo_analyze_internal(self, image_hash: str, question: str, resume: str = "", job_description: str = "") -> dict:
+        """Internal combo analysis method."""
+        try:
+            # Check cache first
+            cache_key = hashlib.md5(f"{image_hash}_{question}".encode()).hexdigest()
+            if cache_key in self.cache:
+                print("⚡ Cache hit - returning cached result")
+                return self.cache[cache_key]
             # Find the screenshot file by hash
             screenshot_files = sorted(SNAPS_DIR.glob("*.png"), key=lambda p: p.stat().st_mtime, reverse=True)
             image_path = None
@@ -279,11 +490,22 @@ class AIAptitudeSolver:
                 print(f"❌ Screenshot file doesn't exist: {image_path}")
                 return {"error": "Screenshot file not found"}
             
-            # Convert image to base64
-            with open(image_path, "rb") as f:
+            # Optimize image for AI processing
+            print("🔄 Optimizing image for AI processing...")
+            optimized_path = optimize_image_for_ai(str(image_path))
+            
+            # Convert optimized image to base64
+            with open(optimized_path, "rb") as f:
                 image_bytes = f.read()
             image_b64 = base64.b64encode(image_bytes).decode()
-            image_data_url = f"data:image/png;base64,{image_b64}"
+            image_data_url = f"data:image/jpeg;base64,{image_b64}"
+            
+            # Clean up optimized file
+            try:
+                os.unlink(optimized_path)
+                print("🗑️ Cleaned up optimized image file")
+            except:
+                pass
         except Exception as e:
             print(f"❌ Error in combo_analyze (file handling): {e}")
             import traceback
@@ -299,30 +521,36 @@ class AIAptitudeSolver:
         
         context_text = "\n\n".join(context_parts) if context_parts else ""
         
+        # Get conversation history for context
+        conversation_context = self.get_conversation_context(limit=3)
+        
         # Build comprehensive prompt
         if context_text:
             prompt = (
-                f"You are helping a candidate during a job interview. Here is the relevant context:\n\n"
+                f"You're helping someone in a job interview. Here's their background:\n\n"
                 f"{context_text}\n\n"
-                f"The interviewer is showing something on screen (see the image) and the candidate asks: \"{question}\"\n\n"
-                f"Please provide a concise, professional answer that:\n"
-                f"1. Analyzes what's shown in the image\n"
-                f"2. Addresses the specific question asked\n"
-                f"3. Highlights relevant experience from the resume (if applicable)\n"
-                f"4. Keeps the answer under 2 minutes when spoken\n\n"
-                f"Focus on being helpful, accurate, and interview-appropriate."
+                f"{conversation_context}"
+                f"The interviewer is showing something on screen and they ask: \"{question}\"\n\n"
+                f"Give a simple, clear answer that:\n"
+                f"1. Explains what you see in the image in plain English\n"
+                f"2. Answers their question directly\n"
+                f"3. Mentions relevant experience from their background (if it fits)\n"
+                f"4. References previous conversation if relevant\n"
+                f"5. Keeps it short and easy to understand\n\n"
+                f"Use everyday language and be encouraging."
             )
         else:
             prompt = (
-                f"You are helping during an interview. "
-                f"The interviewer is showing something on screen (see the image) and asks: \"{question}\"\n\n"
-                f"Please analyze the image and provide a concise, professional answer to the question."
+                f"You're helping during an interview. "
+                f"{conversation_context}"
+                f"The interviewer is showing something on screen and asks: \"{question}\"\n\n"
+                f"Look at the image and give a simple, clear answer. Use everyday words and be helpful."
             )
         
         input_data = {
             "prompt": prompt,
             "image_input": [image_data_url],
-            "system_prompt": "You are an expert interview coach helping analyze visual content and answering questions professionally."
+            "system_prompt": "You are a helpful interview coach. Look at the image and explain what you see in simple terms. Use everyday language that's easy to understand. Be friendly and supportive."
         }
         
         print(f"📸🎤 Processing combo (image + question): '{question[:50]}...'")
@@ -353,12 +581,18 @@ class AIAptitudeSolver:
             add_history_entry(history_entry)
             self.history.append(history_entry)
             
-            return {
+            result = {
                 "answer": response,
                 "question": question,
                 "image_hash": image_hash,
                 "timestamp": timestamp
             }
+            
+            # Cache the result
+            self.cache[cache_key] = result
+            print(f"💾 Cached result for key: {cache_key[:8]}...")
+            
+            return result
         except Exception as e:
             print("❌ Combo analysis failed:", e)
             return {"error": f"Error: {e}"}
@@ -375,31 +609,37 @@ class AIAptitudeSolver:
         
         context_text = "\n\n".join(context_parts) if context_parts else ""
         
+        # Get conversation history for context
+        conversation_context = self.get_conversation_context(limit=3)
+        
         # Build comprehensive prompt
         if context_text:
             prompt = (
-                f"You are helping a candidate during a job interview. Here is the relevant context:\n\n"
+                f"You're helping someone in a job interview. Here's their background:\n\n"
                 f"{context_text}\n\n"
+                f"{conversation_context}"
                 f"The interviewer just asked: \"{question}\"\n\n"
-                f"Please provide a concise, professional answer that:\n"
-                f"1. Directly addresses the question\n"
-                f"2. Highlights relevant experience from the resume (if applicable)\n"
-                f"3. Aligns with the job requirements (if applicable)\n"
-                f"4. Is conversational and natural (suitable for verbal response)\n"
-                f"5. Keeps the answer under 2 minutes when spoken\n\n"
-                f"Focus on being helpful, accurate, and interview-appropriate."
+                f"Give a simple, confident answer that:\n"
+                f"1. Answers their question directly\n"
+                f"2. Uses examples from their background (if it fits)\n"
+                f"3. References previous conversation if relevant\n"
+                f"4. Shows they know what they're talking about\n"
+                f"5. Sounds natural when spoken out loud\n"
+                f"6. Keeps it short and easy to say\n\n"
+                f"Use everyday words and be encouraging."
             )
         else:
             prompt = (
-                f"You are helping a candidate during a job interview. "
+                f"You're helping someone in a job interview. "
+                f"{conversation_context}"
                 f"The interviewer asked: \"{question}\"\n\n"
-                f"Please provide a concise, professional answer that is suitable for a verbal response in an interview. "
-                f"Keep it under 2 minutes when spoken."
+                f"Give a simple, confident answer that sounds natural when spoken. "
+                f"Keep it short and use everyday words."
             )
         
         input_data = {
             "prompt": prompt,
-            "system_prompt": "You are an expert interview coach helping a candidate answer questions professionally and concisely."
+            "system_prompt": "You are a supportive interview helper. Answer questions in simple, clear language. Use everyday words instead of complex jargon. Be encouraging and make the candidate feel confident."
         }
         
         print(f"🎤 Processing voice question: '{question[:50]}...'")
@@ -615,6 +855,7 @@ async def update_context(request: ContextUpdateRequest):
     interview_context["resume"] = request.resume
     interview_context["job_description"] = request.job_description
     save_interview_context()
+    
     return JSONResponse({
         "message": "Interview context updated successfully",
         "has_resume": bool(request.resume),
@@ -625,6 +866,7 @@ async def update_context(request: ContextUpdateRequest):
 @app.get("/get_context")
 async def get_context():
     return JSONResponse(interview_context)
+
 
 # === Route: Answer Voice Question ===
 @app.post("/combo_snap")
@@ -643,7 +885,7 @@ async def combo_snap(request: FollowUpRequest):
         return JSONResponse({"error": "Image hash is required"}, status_code=400)
     
     solver = AIAptitudeSolver()
-    result = solver.combo_analyze(
+    result = await solver.combo_analyze(
         request.image_hash,
         request.question,
         interview_context.get("resume", ""),
@@ -725,3 +967,96 @@ async def transcribe_audio(audio: UploadFile = File(...)):
             "error": f"Transcription failed: {str(e)}",
             "success": False
         }, status_code=500)
+
+# === Latency Data Endpoints ===
+@app.post("/log_latency")
+async def log_latency(latency_data: LatencyData):
+    """Log latency data to server"""
+    try:
+        # Load existing data
+        existing_data = load_latency_data()
+        
+        # Add new data
+        existing_data.append(latency_data.dict())
+        
+        # Keep only last 100 entries
+        if len(existing_data) > 100:
+            existing_data = existing_data[-100:]
+        
+        # Save data
+        save_latency_data(existing_data)
+        
+        return {"status": "success", "message": "Latency data logged"}
+    except Exception as e:
+        return {"status": "error", "message": str(e)}
+
+@app.get("/get_latency_data")
+async def get_latency_data():
+    """Get all latency data"""
+    try:
+        data = load_latency_data()
+        return {"status": "success", "data": data}
+    except Exception as e:
+        return {"status": "error", "message": str(e)}
+
+@app.get("/latency_stats")
+async def get_latency_stats():
+    """Get latency statistics"""
+    try:
+        data = load_latency_data()
+        if not data:
+            return {"status": "success", "stats": {"total": 0, "average": 0, "fastest": 0, "slowest": 0}}
+        
+        total_latencies = [item["totalLatency"] for item in data]
+        network_latencies = [item["networkLatency"] for item in data]
+        
+        stats = {
+            "total": len(data),
+            "average_total": sum(total_latencies) / len(total_latencies),
+            "average_network": sum(network_latencies) / len(network_latencies),
+            "fastest_total": min(total_latencies),
+            "slowest_total": max(total_latencies),
+            "fastest_network": min(network_latencies),
+            "slowest_network": max(network_latencies)
+        }
+        
+        return {"status": "success", "stats": stats}
+    except Exception as e:
+        return {"status": "error", "message": str(e)}
+
+@app.get("/get_latency_export")
+async def get_latency_export():
+    """Get the latest latency export file"""
+    try:
+        latest_export = Path(__file__).parent / "latency_latest.json"
+        if latest_export.exists():
+            return FileResponse(
+                path=str(latest_export),
+                filename="latency_latest.json",
+                media_type="application/json"
+            )
+        else:
+            return {"status": "error", "message": "No latency export file found"}
+    except Exception as e:
+        return {"status": "error", "message": str(e)}
+
+@app.get("/list_latency_exports")
+async def list_latency_exports():
+    """List all latency export files"""
+    try:
+        project_dir = Path(__file__).parent
+        export_files = list(project_dir.glob("latency_export_*.json"))
+        export_files.sort(key=lambda x: x.stat().st_mtime, reverse=True)
+        
+        files_info = []
+        for file_path in export_files:
+            stat = file_path.stat()
+            files_info.append({
+                "filename": file_path.name,
+                "size": stat.st_size,
+                "modified": datetime.fromtimestamp(stat.st_mtime).isoformat()
+            })
+        
+        return {"status": "success", "files": files_info}
+    except Exception as e:
+        return {"status": "error", "message": str(e)}

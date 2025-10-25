@@ -13,6 +13,51 @@
             --primary-color: #3B82F6;
         }
         
+        /* Simple markdown formatting */
+        .prose li {
+            margin: 0.25rem 0;
+            list-style-type: disc;
+            margin-left: 1rem;
+        }
+        
+        /* Ensure lists display properly in AI responses */
+        #aiFullResponse ul {
+            margin: 0.5rem 0;
+            padding-left: 1.5rem;
+        }
+        
+        #aiFullResponse li {
+            margin: 0.25rem 0;
+            list-style-type: disc;
+        }
+        
+        #aiFullResponse strong {
+            font-weight: 600;
+            color: #1f2937;
+        }
+        
+        /* Ensure strong elements are visible */
+        #aiFullResponse p strong {
+            font-weight: 700;
+            color: #111827;
+        }
+        
+        /* Voice answer formatting */
+        #voiceAnswer ul {
+            margin: 0.5rem 0;
+            padding-left: 1.5rem;
+        }
+        
+        #voiceAnswer li {
+            margin: 0.25rem 0;
+            list-style-type: disc;
+        }
+        
+        #voiceAnswer strong {
+            font-weight: 700;
+            color: #111827;
+        }
+        
         * {
             -webkit-tap-highlight-color: transparent;
         }
@@ -443,7 +488,10 @@
                             📱
                         </button>
                         <button id="openHistoryBtn" class="md:hidden bg-indigo-600 text-white p-2 rounded-md">
-                            🕓
+                            📚
+                        </button>
+                        <button id="showLatencyBtn" class="md:hidden bg-purple-600 text-white p-2 rounded-md">
+                            ⏱️
                         </button>
                     </div>
                 </div>
@@ -502,6 +550,7 @@
                     <p id="voiceTimestamp" class="text-xs opacity-75 mt-2"></p>
                 </div>
                 
+
                 <!-- AI Response Container -->
                 <div id="aiResponse" class="bg-white rounded-lg shadow-md p-3 md:p-4">
                     <div class="flex justify-between items-center mb-3">
@@ -578,7 +627,7 @@
         <!-- History Panel -->
         <aside id="historyPanel" class="bg-gray-800 text-white w-full md:w-80 p-4 flex flex-col transition-all duration-300 ease-in-out transform translate-x-full md:translate-x-0 fixed top-0 right-0 h-full md:relative z-50">
             <div class="flex justify-between items-center mb-3">
-                <h2 class="text-xl font-bold">🕓 History</h2>
+                <h2 class="text-xl font-bold">📚 History</h2>
                 <button id="closeHistoryBtn" class="text-white text-2xl font-bold p-2">✖</button>
             </div>
             
@@ -608,6 +657,54 @@
                 <!-- History items will be loaded here -->
             </ul>
         </aside>
+        
+        <!-- Latency Display Panel -->
+        <div id="latencyPanel" class="bg-gray-800 text-white w-full md:w-80 p-4 flex flex-col transition-all duration-300 ease-in-out transform translate-x-full md:translate-x-0 fixed top-0 right-0 h-full md:relative z-50 hidden">
+            <div class="flex justify-between items-center mb-3">
+                <h2 class="text-xl font-bold">⏱️ Latency Monitor</h2>
+                <button id="closeLatencyBtn" class="text-white text-2xl font-bold p-2">✖</button>
+            </div>
+            
+            <!-- Current Latency -->
+            <div id="currentLatency" class="mb-4 p-3 bg-gray-700 rounded-lg">
+                <h3 class="text-lg font-semibold mb-2">Latest Response</h3>
+                <div id="latestLatencyData" class="text-sm text-gray-300">
+                    No data yet
+                </div>
+            </div>
+            
+            <!-- Latency Statistics -->
+            <div id="latencyStats" class="mb-4 p-3 bg-gray-700 rounded-lg">
+                <h3 class="text-lg font-semibold mb-2">Statistics</h3>
+                <div id="latencyStatsData" class="text-sm text-gray-300">
+                    <div>Total Tests: <span id="totalTests">0</span></div>
+                    <div>Average: <span id="avgLatency">0ms</span></div>
+                    <div>Fastest: <span id="fastestLatency">0ms</span></div>
+                    <div>Slowest: <span id="slowestLatency">0ms</span></div>
+                </div>
+            </div>
+            
+            <!-- Latency History -->
+            <div class="flex-1 overflow-y-auto">
+                <h3 class="text-lg font-semibold mb-2">History</h3>
+                <ul id="latencyHistoryList" class="space-y-2">
+                    <!-- Latency history items will be added here -->
+                </ul>
+            </div>
+            
+            <!-- Export/Import Buttons -->
+            <div class="mt-4 space-y-2">
+                <button id="exportLatencyData" class="w-full bg-green-600 text-white p-2 rounded-md hover:bg-green-700">
+                    📥 Export JSON
+                </button>
+                <button id="importLatencyData" class="w-full bg-blue-600 text-white p-2 rounded-md hover:bg-blue-700">
+                    📤 Import JSON
+                </button>
+                <button id="clearLatencyHistory" class="w-full bg-red-600 text-white p-2 rounded-md hover:bg-red-700">
+                    🗑️ Clear History
+                </button>
+            </div>
+        </div>
     </div>
 
     <!-- Overlay for mobile history panel -->
@@ -631,6 +728,237 @@
         </button>
     </div>
 
+    <!-- Browser Audio Recording for Server-side Azure Speech SDK -->
+    <script>
+        // Browser audio recording for server-side Azure Speech SDK
+        let mediaRecorder = null;
+        let audioStream = null;
+        let audioChunks = [];
+        let isRecording = false;
+        let recordingSession = []; // Store multiple recording sessions
+        let recordingTimeout = null;
+        
+        // Initialize audio recording
+        async function initAudioRecording() {
+            try {
+                audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                
+                // Determine the best audio format
+                let mimeType = 'audio/webm';
+                if (!MediaRecorder.isTypeSupported(mimeType)) {
+                    mimeType = 'audio/webm;codecs=opus';
+                }
+                if (!MediaRecorder.isTypeSupported(mimeType)) {
+                    mimeType = 'audio/mp4';
+                }
+                if (!MediaRecorder.isTypeSupported(mimeType)) {
+                    mimeType = ''; // Let browser choose
+                }
+                
+                console.log('🎤 Using audio format:', mimeType || 'browser default');
+                mediaRecorder = new MediaRecorder(audioStream, { mimeType: mimeType });
+                
+                mediaRecorder.ondataavailable = (event) => {
+                    if (event.data.size > 0) {
+                        audioChunks.push(event.data);
+                        console.log(`🎤 Audio chunk received: ${event.data.size} bytes (total chunks: ${audioChunks.length})`);
+                    }
+                };
+                
+                mediaRecorder.onstop = async () => {
+                    console.log('🛑 MediaRecorder stopped. State:', mediaRecorder.state);
+                    console.log('🛑 Is listening flag:', isListening);
+                    console.log('🛑 Total chunks before processing:', audioChunks.length);
+                    
+                    // Store this recording session
+                    if (audioChunks.length > 0) {
+                        const actualMimeType = audioChunks[0].type || 'audio/webm';
+                        const sessionBlob = new Blob(audioChunks, { type: actualMimeType });
+                        recordingSession.push(sessionBlob);
+                        console.log(`📦 Stored recording session ${recordingSession.length}: ${sessionBlob.size} bytes`);
+                    }
+                    
+                    // If user is still listening, restart recording
+                    if (isListening) {
+                        console.log('🔄 User still listening - restarting recording...');
+                        setTimeout(() => {
+                            if (isListening && mediaRecorder.state === 'inactive') {
+                                try {
+                                    audioChunks = []; // Clear for new session
+                                    mediaRecorder.start(1000);
+                                    console.log('✅ Recording restarted for new session');
+                                } catch (error) {
+                                    console.error('❌ Failed to restart recording:', error);
+                                }
+                            }
+                        }, 100); // Small delay to ensure clean restart
+                    } else {
+                        // User stopped - process all recorded sessions
+                        console.log('🛑 User stopped - processing all recording sessions');
+                        await processAllRecordings();
+                    }
+                };
+                
+                mediaRecorder.onerror = (event) => {
+                    console.error('❌ MediaRecorder error:', event.error);
+                };
+                
+                mediaRecorder.onstart = () => {
+                    console.log('✅ MediaRecorder started successfully');
+                };
+                
+                console.log('✅ Audio recording initialized');
+                return true;
+            } catch (error) {
+                console.error('❌ Failed to initialize audio recording:', error);
+                return false;
+            }
+        }
+        
+        // Send audio to server for speech recognition
+        async function sendAudioToServer(audioBlob) {
+            const uploadStartTime = performance.now();
+            console.log('⏱️ LATENCY: Audio upload started at', uploadStartTime.toFixed(2), 'ms');
+            
+            try {
+                const formData = new FormData();
+                formData.append('audio_file', audioBlob, 'recording.wav');
+                
+                const networkStartTime = performance.now();
+                console.log('⏱️ LATENCY: Network request started at', networkStartTime.toFixed(2), 'ms');
+                
+                const response = await fetch('/recognize_speech', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const networkEndTime = performance.now();
+                const networkLatency = networkEndTime - networkStartTime;
+                console.log('⏱️ LATENCY: Network request completed in', networkLatency.toFixed(2), 'ms');
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    const totalUploadTime = performance.now() - uploadStartTime;
+                    console.log('⏱️ LATENCY: Total audio processing time:', totalUploadTime.toFixed(2), 'ms');
+                    console.log('✅ Speech recognized:', result.transcript);
+                    handleVoiceQuestion(result.transcript);
+                } else {
+                    console.error('❌ Speech recognition failed:', result.error);
+                    alert('Speech recognition failed: ' + result.error);
+                }
+            } catch (error) {
+                console.error('❌ Error sending audio to server:', error);
+                alert('Error sending audio to server: ' + error.message);
+            }
+        }
+        
+        // Process all recorded sessions
+        async function processAllRecordings() {
+            if (recordingSession.length === 0) {
+                console.log('⚠️ No recording sessions to process');
+                return;
+            }
+            
+            console.log(`🔄 Processing ${recordingSession.length} recording sessions...`);
+            
+            // Combine all recording sessions into one blob
+            const allChunks = [];
+            let totalSize = 0;
+            
+            for (let i = 0; i < recordingSession.length; i++) {
+                const session = recordingSession[i];
+                console.log(`📦 Session ${i + 1}: ${session.size} bytes`);
+                totalSize += session.size;
+                
+                // Convert blob to chunks for combining
+                const sessionChunks = await session.arrayBuffer();
+                allChunks.push(new Blob([sessionChunks], { type: session.type }));
+            }
+            
+            console.log(`📊 Total combined size: ${totalSize} bytes`);
+            
+            // Create final combined audio blob
+            const finalBlob = new Blob(allChunks, { type: 'audio/webm' });
+            console.log(`🎤 Final combined audio: ${finalBlob.size} bytes`);
+            
+            // Send to server
+            await sendAudioToServer(finalBlob);
+            
+            // Clear recording session
+            recordingSession = [];
+        }
+        
+        // Start recording
+        function startRecording() {
+            if (!mediaRecorder) {
+                console.warn('⚠️ Cannot start recording - mediaRecorder is null');
+                return;
+            }
+            try {
+                if (mediaRecorder.state !== 'recording') {
+                    // Clear previous sessions
+                    recordingSession = [];
+                    audioChunks = [];
+                    
+                    // Start recording with 1 second time slices to capture more audio per chunk
+                    // This reduces the chance of losing audio data
+                    mediaRecorder.start(1000);
+                    isRecording = true;
+                    console.log('🎤 Recording started with 1s slices. State:', mediaRecorder.state);
+                } else {
+                    console.log('ℹ️ Already recording');
+                }
+            } catch (error) {
+                console.error('❌ Error starting recording:', error);
+            }
+        }
+        
+        // Stop recording
+        function stopRecording() {
+            if (!mediaRecorder) {
+                console.warn('⚠️ Cannot stop recording - mediaRecorder is null');
+                isRecording = false;
+                return;
+            }
+            try {
+                console.log('🛑 stopRecording called. Current state:', mediaRecorder.state);
+                if (mediaRecorder.state !== 'inactive') {
+                    mediaRecorder.stop();
+                }
+            } catch (error) {
+                console.error('❌ Error stopping recording:', error);
+            } finally {
+                isRecording = false;
+                // Failsafe UI reset happens in click handler already
+            }
+        }
+        
+        // Initialize on page load
+        window.addEventListener('load', async () => {
+            console.log('🔄 Initializing browser audio recording...');
+            try {
+                const initialized = await initAudioRecording();
+                if (initialized) {
+                    console.log('✅ Browser audio recording ready');
+                    // Initialize voice recognition after audio recording is ready
+                    setTimeout(async () => {
+                        try {
+                            await initVoiceRecognition();
+                            console.log('✅ Voice recognition initialized');
+                        } catch (error) {
+                            console.error('❌ Voice recognition initialization failed:', error);
+                        }
+                    }, 500);
+                } else {
+                    console.error('❌ Browser audio recording failed');
+                }
+            } catch (error) {
+                console.error('❌ Audio recording initialization error:', error);
+            }
+        });
+    </script>
+    
     <script>
         // Global state
         let currentImageHash = '';
@@ -639,14 +967,41 @@
         let isFullscreen = false;
         let pullStartY = 0;
         let isPulling = false;
-        let recognition = null;
         let isListening = false;
-        let mediaRecorder = null;
-        let audioChunks = [];
+        // audioChunks and isRecording are declared in the audio module above
         let isCapturingTab = false;
         let tabAudioStream = null;
         let isContinuousMode = false;
-        let isRecording = false;
+        
+        // Latency tracking
+        let latencyHistory = [];
+        let currentLatencyData = null;
+        
+        // Load latency data from localStorage on startup
+        function loadLatencyData() {
+            try {
+                const saved = localStorage.getItem('latencyHistory');
+                if (saved) {
+                    latencyHistory = JSON.parse(saved);
+                    if (latencyHistory.length > 0) {
+                        currentLatencyData = latencyHistory[latencyHistory.length - 1];
+                        updateLatencyDisplay();
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading latency data:', error);
+                latencyHistory = [];
+            }
+        }
+        
+        // Save latency data to localStorage
+        function saveLatencyData() {
+            try {
+                localStorage.setItem('latencyHistory', JSON.stringify(latencyHistory));
+            } catch (error) {
+                console.error('Error saving latency data:', error);
+            }
+        }
         
         // DOM Elements
         const elements = {
@@ -665,6 +1020,18 @@
             closeHistoryBtn: document.getElementById('closeHistoryBtn'),
             historyList: document.getElementById('historyList'),
             historyOverlay: document.getElementById('historyOverlay'),
+            showLatencyBtn: document.getElementById('showLatencyBtn'),
+            latencyPanel: document.getElementById('latencyPanel'),
+            closeLatencyBtn: document.getElementById('closeLatencyBtn'),
+            latestLatencyData: document.getElementById('latestLatencyData'),
+            totalTests: document.getElementById('totalTests'),
+            avgLatency: document.getElementById('avgLatency'),
+            fastestLatency: document.getElementById('fastestLatency'),
+            slowestLatency: document.getElementById('slowestLatency'),
+            latencyHistoryList: document.getElementById('latencyHistoryList'),
+            clearLatencyHistory: document.getElementById('clearLatencyHistory'),
+            exportLatencyData: document.getElementById('exportLatencyData'),
+            importLatencyData: document.getElementById('importLatencyData'),
             followUpContainer: document.getElementById('followUpContainer'),
             followUpInput: document.getElementById('followUpInput'),
             sendFollowUpBtn: document.getElementById('sendFollowUpBtn'),
@@ -938,7 +1305,7 @@
                 if (data.output) {
                     elements.aiTimestamp.textContent = parseTimestamp(data.timestamp);
                     elements.aiSummary.textContent = data.summary || 'No summary available.';
-                    elements.aiFullResponse.textContent = data.output;
+                    elements.aiFullResponse.innerHTML = formatAIResponse(data.output);
                     displayTags(data.tags || []);
                     
                     currentImageHash = data.image_hash || '';
@@ -952,14 +1319,14 @@
                         elements.quickActionsContainer.classList.add('hidden');
                     }
                 } else {
-                    elements.aiFullResponse.textContent = data.error || 'Error: No AI response.';
+                    elements.aiFullResponse.innerHTML = formatAIResponse(data.error || 'Error: No AI response.');
                     displayTags([]);
                     elements.followUpContainer.classList.add('hidden');
                     elements.quickActionsContainer.classList.add('hidden');
                 }
             } catch (error) {
                 console.error('Error fetching latest AI response:', error);
-                elements.aiFullResponse.textContent = 'Error fetching latest AI response.';
+                elements.aiFullResponse.innerHTML = formatAIResponse('Error fetching latest AI response.');
                 displayTags([]);
                 elements.followUpContainer.classList.add('hidden');
                 elements.quickActionsContainer.classList.add('hidden');
@@ -1050,7 +1417,7 @@
 
         // Copy to clipboard
         elements.copyResponseBtn.addEventListener('click', () => {
-            const textToCopy = elements.aiFullResponse.textContent;
+            const textToCopy = elements.aiFullResponse.textContent || elements.aiFullResponse.innerText;
             navigator.clipboard.writeText(textToCopy).then(() => {
                 elements.copyResponseBtn.textContent = '✅';
                 hapticFeedback();
@@ -1086,11 +1453,11 @@
                     await fetchLatestAIResponse();
                     await fetchHistory();
                 } else {
-                    elements.aiFullResponse.textContent = data.error || 'Error taking screenshot.';
+                    elements.aiFullResponse.innerHTML = formatAIResponse(data.error || 'Error taking screenshot.');
                 }
             } catch (error) {
                 console.error('Error taking screenshot:', error);
-                elements.aiFullResponse.textContent = 'Error taking screenshot.';
+                elements.aiFullResponse.innerHTML = formatAIResponse('Error taking screenshot.');
             } finally {
                 hideLoading();
             }
@@ -1103,9 +1470,15 @@
         elements.comboSnapBtn.addEventListener('click', async () => {
             console.log('📸🎤 Combo button clicked, isComboMode:', isComboMode);
             
-            if (!recognition) {
-                console.error('❌ Speech recognition not available');
-                alert('Speech recognition not available. Try Chrome or Edge browser.');
+            // Prevent clicking while processing
+            if (elements.loadingSpinner && !elements.loadingSpinner.classList.contains('hidden')) {
+                console.log('⚠️ Combo button clicked while processing - ignoring');
+                return;
+            }
+            
+            if (!mediaRecorder) {
+                console.error('❌ Audio recording not available');
+                alert('Audio recording not available. Please refresh the page.');
                 return;
             }
             
@@ -1129,25 +1502,28 @@
                         
                         // Step 2: Start voice recognition
                         isComboMode = true;
-                        elements.comboSnapBtn.textContent = '🔴 Speak Now';
+                        elements.comboSnapBtn.textContent = '🎤 Start';
                         elements.comboSnapBtn.classList.remove('bg-purple-600');
-                        elements.comboSnapBtn.classList.add('bg-red-600');
+                        elements.comboSnapBtn.classList.add('bg-blue-600');
                         elements.comboSnapBtn.disabled = false;
                         
                         console.log('🎤 Step 2: Starting voice recognition...');
-                        console.log('Recognition state before start:', {
-                            recognition: !!recognition,
+                        console.log('Audio recording state before start:', {
+                            mediaRecorder: !!mediaRecorder,
                             isListening: isListening,
                             isComboMode: isComboMode
                         });
                         
                         // Start listening
                         try {
-                            recognition.start();
-                            console.log('✅ recognition.start() called successfully');
+                            startRecording();
+                            isListening = true;
+                            elements.comboSnapBtn.classList.add('listening');
+                            elements.comboSnapBtn.textContent = '⏹️ Stop Combo';
+                            console.log('✅ Audio recording started for combo mode');
                         } catch (error) {
-                            console.error('❌ Error calling recognition.start():', error);
-                            alert('Failed to start voice recognition: ' + error.message);
+                            console.error('❌ Error starting audio recording:', error);
+                            alert('Failed to start audio recording: ' + error.message);
                             resetComboMode();
                         }
                     } else {
@@ -1160,16 +1536,25 @@
                     alert('Error taking screenshot: ' + error.message);
                     resetComboMode();
                 }
-            } else {
+            } else if (isListening) {
                 // Stop voice recognition
+                const stopClickTime = performance.now();
                 console.log('⏹️ User clicked to stop voice recognition manually');
+                console.log('⏱️ LATENCY: User clicked stop at', stopClickTime.toFixed(2), 'ms');
                 try {
-                    recognition.stop();
-                    console.log('✅ recognition.stop() called');
+                    stopRecording();
+                    isListening = false;
+                    elements.comboSnapBtn.classList.remove('listening');
+                    elements.comboSnapBtn.textContent = '📸🎤 Combo';
+                    console.log('✅ Audio recording stopped for combo mode');
                 } catch (error) {
-                    console.error('❌ Error stopping recognition:', error);
+                    console.error('❌ Error stopping audio recording:', error);
                     resetComboMode();
                 }
+            } else {
+                // Combo mode is active but not listening - do nothing
+                console.log('🎤 Combo mode active but not listening - no auto-start');
+                console.log('ℹ️ Click the microphone button to start voice recognition');
             }
         });
         
@@ -1177,10 +1562,23 @@
             console.log('🔄 Resetting combo mode');
             isComboMode = false;
             comboScreenshotHash = null;
+            isListening = false;  // Ensure listening is stopped
+            
+            // Reset button appearance
             elements.comboSnapBtn.textContent = '📸🎤 Combo';
-            elements.comboSnapBtn.classList.remove('bg-red-600', 'listening');
+            elements.comboSnapBtn.classList.remove('bg-blue-600', 'bg-red-600', 'listening');
             elements.comboSnapBtn.classList.add('bg-purple-600');
             elements.comboSnapBtn.disabled = false;
+            
+            // Stop any ongoing audio recording
+            if (mediaRecorder && isRecording) {
+                try {
+                    stopRecording();
+                    console.log('🛑 Stopped audio recording during combo reset');
+                } catch (error) {
+                    console.error('Error stopping audio recording during reset:', error);
+                }
+            }
         }
 
         // Refresh
@@ -1207,6 +1605,86 @@
         elements.openHistoryBtn.addEventListener('click', openHistory);
         elements.closeHistoryBtn.addEventListener('click', closeHistory);
         elements.historyOverlay.addEventListener('click', closeHistory);
+        
+        // Latency panel controls
+        elements.showLatencyBtn.addEventListener('click', openLatencyPanel);
+        elements.closeLatencyBtn.addEventListener('click', closeLatencyPanel);
+        elements.historyOverlay.addEventListener('click', closeLatencyPanel);
+        
+        // Export latency data (server-side)
+        elements.exportLatencyData.addEventListener('click', async () => {
+            try {
+                const response = await fetch('/get_latency_export');
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = 'latency_latest.json';
+                    link.click();
+                    URL.revokeObjectURL(url);
+                    hapticFeedback();
+                    alert('Latency data exported from server!');
+                } else {
+                    const error = await response.json();
+                    alert('Error: ' + error.message);
+                }
+            } catch (error) {
+                console.error('Error exporting data:', error);
+                alert('Error exporting data: ' + error.message);
+            }
+        });
+        
+        // Import latency data
+        elements.importLatencyData.addEventListener('click', () => {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        try {
+                            const importedData = JSON.parse(e.target.result);
+                            if (Array.isArray(importedData)) {
+                                latencyHistory = importedData;
+                                if (latencyHistory.length > 0) {
+                                    currentLatencyData = latencyHistory[latencyHistory.length - 1];
+                                }
+                                saveLatencyData();
+                                updateLatencyDisplay();
+                                hapticFeedback();
+                                alert('Latency data imported successfully!');
+                            } else {
+                                alert('Invalid JSON format');
+                            }
+                        } catch (error) {
+                            console.error('Error importing data:', error);
+                            alert('Error importing data: ' + error.message);
+                        }
+                    };
+                    reader.readAsText(file);
+                }
+            };
+            input.click();
+        });
+        
+        // Clear latency history
+        elements.clearLatencyHistory.addEventListener('click', () => {
+            if (confirm('Clear all latency history?')) {
+                latencyHistory = [];
+                currentLatencyData = null;
+                localStorage.removeItem('latencyHistory');
+                elements.latestLatencyData.textContent = 'No data yet';
+                elements.latencyHistoryList.innerHTML = '';
+                elements.totalTests.textContent = '0';
+                elements.avgLatency.textContent = '0ms';
+                elements.fastestLatency.textContent = '0ms';
+                elements.slowestLatency.textContent = '0ms';
+                hapticFeedback();
+            }
+        });
 
         // Fullscreen mode
         elements.fullscreenBtn.addEventListener('click', () => {
@@ -1273,11 +1751,11 @@
                     await fetchLatestAIResponse();
                     await fetchHistory();
                 } else {
-                    elements.aiFullResponse.textContent = data.error || 'Error processing multi-snap.';
+                    elements.aiFullResponse.innerHTML = formatAIResponse(data.error || 'Error processing multi-snap.');
                 }
             } catch (error) {
                 console.error('Error processing multi-snap:', error);
-                elements.aiFullResponse.textContent = 'Error processing multi-snap.';
+                elements.aiFullResponse.innerHTML = formatAIResponse('Error processing multi-snap.');
             } finally {
                 hideLoading();
                 multiSnapMode = false;
@@ -1347,7 +1825,7 @@
                         elements.aiSummary.textContent = entry.summary;
                     }
                     
-                    elements.aiFullResponse.textContent = entry.ai_response;
+                    elements.aiFullResponse.innerHTML = formatAIResponse(entry.ai_response);
                     displayTags(entry.tags || []);
                     currentImageHash = entry.image_hash;
                     displayConversations(entry.conversations || []);
@@ -1355,7 +1833,7 @@
                     // Show voice answer if it's a voice question
                     if (entry.tags && entry.tags.includes('Voice') && entry.question) {
                         elements.voiceQuestion.textContent = `Q: "${entry.question}"`;
-                        elements.voiceAnswer.textContent = entry.ai_response;
+                        elements.voiceAnswer.innerHTML = formatAIResponse(entry.ai_response);
                         elements.voiceTimestamp.textContent = timestamp;
                         elements.voiceAnswerContainer.classList.remove('hidden');
                     } else {
@@ -1508,13 +1986,13 @@
         }
         
         // Start recording from already-captured tab
-        function startRecording() {
+        function startTabRecording() {
             if (!tabAudioStream) {
                 console.error('No tab stream available');
                 return;
             }
             
-            console.log('🔴 Starting recording...');
+            console.log('🔴 Starting tab recording...');
             
             // Setup media recorder
             audioChunks = [];
@@ -1568,8 +2046,8 @@
         }
         
         // Stop recording (but keep stream for next question)
-        function stopRecording() {
-            console.log('⏹️ Stopping recording...');
+        function stopTabRecording() {
+            console.log('⏹️ Stopping tab recording...');
             
             if (mediaRecorder && mediaRecorder.state !== 'inactive') {
                 mediaRecorder.stop();
@@ -1585,7 +2063,7 @@
         function stopTabCapture() {
             console.log('🛑 Stopping tab capture completely...');
             
-            stopRecording();
+            stopTabRecording();
             
             if (tabAudioStream) {
                 tabAudioStream.getTracks().forEach(track => track.stop());
@@ -1663,7 +2141,7 @@
                 stopRecording();
             } else {
                 // Tab connected, ready to record: Start new recording
-                startRecording();
+                startTabRecording();
             }
         });
         
@@ -1679,112 +2157,288 @@
         });
 
         // === VOICE RECOGNITION ===
-        function initVoiceRecognition() {
-            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
-                console.log('Speech recognition not supported');
+        // Initialize Voice Recognition (Azure Speech SDK with Chrome fallback)
+        async function initVoiceRecognition() {
+            try {
+                console.log('🔄 Initializing browser audio recording for voice recognition...');
+                
+                // Check if audio recording is available
+                if (mediaRecorder) {
+                    console.log('✅ Browser audio recording ready for voice recognition');
+                    elements.voiceBtn.disabled = false;
+                    elements.voiceBtn.title = 'Voice Recognition Ready';
+                } else {
+                    console.error('❌ Browser audio recording not available');
+                    elements.voiceBtn.disabled = true;
+                    elements.voiceBtn.title = 'Audio recording not available';
+                }
+                
+            } catch (error) {
+                console.error('❌ Error initializing voice recognition:', error);
                 elements.voiceBtn.disabled = true;
-                elements.voiceBtn.title = 'Speech recognition not supported';
+                elements.voiceBtn.title = 'Voice recognition not available';
+            }
+        }
+
+
+
+        // Start/stop voice recognition (Browser Audio Recording)
+        elements.voiceBtn.addEventListener('click', async () => {
+            console.log('🎤 Voice button clicked');
+            console.log('🔍 DEBUG: Click handler called - isListening:', isListening, 'isComboMode:', isComboMode);
+            console.log('MediaRecorder object:', mediaRecorder);
+            console.log('Is recording (flag):', isRecording, 'MediaRecorder.state:', mediaRecorder ? mediaRecorder.state : 'null');
+            
+            if (!mediaRecorder) {
+                console.error('MediaRecorder object is null!');
+                alert('Audio recording not available. Please refresh the page.');
                 return;
             }
 
-            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-            recognition = new SpeechRecognition();
-            recognition.continuous = false;
-            recognition.interimResults = false;
-            recognition.lang = 'en-US';
-
-            recognition.onstart = () => {
-                console.log('✅ Recognition STARTED');
-                isListening = true;
-                elements.voiceBtn.classList.add('listening');
-                elements.voiceBtn.textContent = '🔴';
+            // Decide using actual recorder state to avoid flag desync
+            const currentlyRecording = mediaRecorder && mediaRecorder.state === 'recording';
+            console.log('🔍 Currently recording (state check):', currentlyRecording);
+            
+            if (currentlyRecording) {
+                const stopClickTime = performance.now();
+                console.log('🛑 STOPPING: User clicked stop button');
+                console.log('⏱️ LATENCY: User clicked stop at', stopClickTime.toFixed(2), 'ms');
                 
-                // Update combo button if in combo mode
-                if (isComboMode) {
-                    console.log('📸🎤 Combo recording started');
-                    elements.comboSnapBtn.classList.add('listening');
+                try {
+                    stopRecording();
+                    console.log('✅ stopRecording() called successfully');
+                } catch (error) {
+                    console.error('❌ Error in stopRecording():', error);
                 }
                 
-                hapticFeedback();
-            };
-
-            recognition.onend = () => {
-                console.log('⏹️ Recognition ENDED');
                 isListening = false;
                 elements.voiceBtn.classList.remove('listening');
                 elements.voiceBtn.textContent = '🎤';
+                hideProgressIndicator();
                 
-                // Reset combo button if in combo mode
+                console.log('✅ UI updated - button should now show 🎤');
+                
                 if (isComboMode) {
                     console.log('Combo mode ended, resetting button');
                     resetComboMode();
                 }
-            };
-
-            recognition.onresult = (event) => {
-                const transcript = event.results[0][0].transcript;
-                const confidence = event.results[0][0].confidence;
-                console.log('🎉 SUCCESS! Heard:', transcript);
-                console.log('Confidence:', confidence);
-                
-                // Handle based on mode
-                if (isComboMode) {
-                    console.log('📸🎤 Combo mode: Processing transcript');
-                }
-                
-                handleVoiceQuestion(transcript);
-            };
-
-            recognition.onerror = (event) => {
-                console.error('❌ Speech recognition error:', event.error);
-                console.error('Error details:', event);
-                isListening = false;
-                elements.voiceBtn.classList.remove('listening');
-                elements.voiceBtn.textContent = '🎤';
-                
-                // Reset combo button if in combo mode
-                if (isComboMode) {
-                    resetComboMode();
-                }
-                
-                if (event.error !== 'no-speech') {
-                    alert('Voice recognition error: ' + event.error);
-                } else {
-                    console.warn('⚠️ No speech detected - speak louder or closer to mic');
-                }
-            };
-        }
-
-        // Start/stop voice recognition
-        elements.voiceBtn.addEventListener('click', () => {
-            console.log('🎤 Voice button clicked');
-            console.log('Recognition object:', recognition);
-            console.log('Is listening:', isListening);
-            
-            if (!recognition) {
-                console.error('Recognition object is null!');
-                alert('Speech recognition not available. Try Chrome or Edge browser.');
-                return;
-            }
-
-            if (isListening) {
-                console.log('Stopping recognition...');
-                recognition.stop();
             } else {
-                console.log('Starting recognition...');
+                console.log('Starting audio recording...');
                 try {
-                    recognition.start();
-                    console.log('Recognition.start() called successfully');
+                    startRecording();
+                    isListening = true;
+                    elements.voiceBtn.classList.add('listening');
+                    elements.voiceBtn.textContent = '⏹️ Stop';
+                    
+                    // Update combo button if in combo mode
+                    if (isComboMode) {
+                        console.log('📸🎤 Combo recording started');
+                        elements.comboSnapBtn.classList.add('listening');
+                        elements.comboSnapBtn.textContent = '⏹️ Stop Combo';
+                    }
+                    
+                    // Show visual feedback
+                    console.log('🎤 LISTENING - Speak now! Click STOP when done.');
+                    showProgressIndicator('🎤 Listening... Click STOP when done (Browser Recording)', 0);
+                    hapticFeedback();
+                    
+                    console.log('Audio recording started successfully');
                 } catch (error) {
-                    console.error('Error calling recognition.start():', error);
-                    alert('Error starting voice recognition: ' + error.message);
+                    console.error('Error starting audio recording:', error);
+                    alert('Error starting audio recording: ' + error.message);
                 }
             }
         });
 
+        // Latency tracking functions
+        function recordLatencyData(data) {
+            currentLatencyData = data;
+            latencyHistory.push(data);
+            
+            // Keep only last 50 entries
+            if (latencyHistory.length > 50) {
+                latencyHistory.shift();
+            }
+            
+            // Save to localStorage
+            saveLatencyData();
+            
+            // Send to server automatically
+            sendLatencyToServer(data);
+            
+            updateLatencyDisplay();
+        }
+        
+        // Send latency data to server
+        async function sendLatencyToServer(data) {
+            try {
+                const response = await fetch('/log_latency', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                if (result.status === 'success') {
+                    console.log('✅ Latency data sent to server');
+                } else {
+                    console.error('❌ Failed to send latency data:', result.message);
+                }
+            } catch (error) {
+                console.error('❌ Error sending latency data:', error);
+            }
+        }
+        
+        // Enhanced progress indicator for long operations
+        function showProgressIndicator(message, duration = 0) {
+            const progressDiv = document.createElement('div');
+            progressDiv.id = 'progressIndicator';
+            progressDiv.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-blue-600 text-white px-6 py-3 rounded-lg shadow-lg z-50';
+            progressDiv.innerHTML = `
+                <div class="flex items-center space-x-3">
+                    <div class="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+                    <span>${message}</span>
+                </div>
+            `;
+            document.body.appendChild(progressDiv);
+            
+            // Auto-hide after duration if specified
+            if (duration > 0) {
+                setTimeout(() => hideProgressIndicator(), duration);
+            }
+        }
+        
+        function hideProgressIndicator() {
+            const progressDiv = document.getElementById('progressIndicator');
+            if (progressDiv) {
+                progressDiv.remove();
+            }
+        }
+        
+        function updateProgressMessage(message) {
+            const progressDiv = document.getElementById('progressIndicator');
+            if (progressDiv) {
+                progressDiv.querySelector('span').textContent = message;
+            }
+        }
+        
+        
+        // Simple markdown formatting for AI responses
+        function formatAIResponse(text) {
+            if (!text) return text;
+            
+            // Convert markdown to HTML
+            let formatted = text
+                // Bold text: **text** -> <strong>text</strong> (double asterisks)
+                .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+                
+                // Bold text: *text* -> <strong>text</strong> (single asterisks)
+                .replace(/\*([^*]+)\*/g, '<strong>$1</strong>')
+                
+                // Bullet points: - item -> <li>item</li>
+                .replace(/^[\-\*\+]\s+(.+)$/gm, '<li>$1</li>')
+                
+                // Numbered lists: 1. item -> <li>item</li>
+                .replace(/^(\d+\.\s+.+)$/gm, '<li>$1</li>')
+                
+                // Convert line breaks to paragraphs
+                .replace(/\n\n/g, '</p><p>')
+                .replace(/^(.+)$/gm, '<p>$1</p>')
+                
+                // Clean up nested paragraphs
+                .replace(/<p><li/g, '<li')
+                .replace(/<\/li><\/p>/g, '</li>')
+                .replace(/<p><p>/g, '<p>')
+                .replace(/<\/p><\/p>/g, '</p>')
+                
+                // Clean up empty paragraphs
+                .replace(/<p><\/p>/g, '')
+                .replace(/<p>\s*<\/p>/g, '');
+            
+            // Wrap consecutive <li> elements in <ul> tags
+            formatted = formatted.replace(/(<li>.*<\/li>)(\s*<li>.*<\/li>)*/g, function(match) {
+                return '<ul>' + match + '</ul>';
+            });
+            
+            return formatted;
+        }
+        
+        function updateLatencyDisplay() {
+            if (!currentLatencyData) return;
+            
+            // Update latest latency display
+            elements.latestLatencyData.innerHTML = `
+                <div class="space-y-1">
+                    <div><strong>Total:</strong> ${currentLatencyData.totalLatency.toFixed(2)}ms</div>
+                    <div><strong>Network:</strong> ${currentLatencyData.networkLatency.toFixed(2)}ms</div>
+                    <div><strong>Display:</strong> ${currentLatencyData.displayLatency.toFixed(2)}ms</div>
+                    <div><strong>Mode:</strong> ${currentLatencyData.mode}</div>
+                    <div><strong>Time:</strong> ${new Date(currentLatencyData.timestamp).toLocaleTimeString()}</div>
+                </div>
+            `;
+            
+            // Update statistics
+            const totalTests = latencyHistory.length;
+            const avgLatency = latencyHistory.reduce((sum, item) => sum + item.totalLatency, 0) / totalTests;
+            const fastestLatency = Math.min(...latencyHistory.map(item => item.totalLatency));
+            const slowestLatency = Math.max(...latencyHistory.map(item => item.totalLatency));
+            
+            elements.totalTests.textContent = totalTests;
+            elements.avgLatency.textContent = avgLatency.toFixed(2) + 'ms';
+            elements.fastestLatency.textContent = fastestLatency.toFixed(2) + 'ms';
+            elements.slowestLatency.textContent = slowestLatency.toFixed(2) + 'ms';
+            
+            // Update history list
+            elements.latencyHistoryList.innerHTML = '';
+            latencyHistory.slice(-10).reverse().forEach((item, index) => {
+                const li = document.createElement('li');
+                li.className = 'bg-gray-600 p-2 rounded text-xs';
+                li.innerHTML = `
+                    <div class="flex justify-between">
+                        <span>${item.totalLatency.toFixed(0)}ms</span>
+                        <span>${item.mode}</span>
+                        <span>${new Date(item.timestamp).toLocaleTimeString()}</span>
+                    </div>
+                `;
+                elements.latencyHistoryList.appendChild(li);
+            });
+        }
+        
+        function openLatencyPanel() {
+            elements.latencyPanel.classList.remove('translate-x-full', 'hidden');
+            elements.latencyPanel.classList.add('translate-x-0');
+            elements.historyOverlay.classList.remove('opacity-0', 'pointer-events-none');
+            elements.historyOverlay.classList.add('opacity-50');
+            hapticFeedback();
+        }
+        
+        function closeLatencyPanel() {
+            elements.latencyPanel.classList.add('translate-x-full');
+            elements.latencyPanel.classList.add('hidden');
+            elements.historyOverlay.classList.add('opacity-0', 'pointer-events-none');
+            elements.historyOverlay.classList.remove('opacity-50');
+        }
+
         // Handle voice question
         async function handleVoiceQuestion(question) {
+            const startTime = performance.now();
             console.log('📤 Sending voice question to server:', question);
+            console.log('⏱️ LATENCY: Voice processing started at', startTime.toFixed(2), 'ms');
+            console.log('🔍 DEBUG: handleVoiceQuestion called with:', question);
+            console.log('🔍 DEBUG: About to send request to /voice_question');
+            
+            // Validate question is not empty
+            if (!question || question.trim().length === 0) {
+                console.log('⚠️ Empty question detected - ignoring');
+                return;
+            }
+            
+            // Check minimum length
+            if (question.trim().length < 3) {
+                console.log('⚠️ Question too short - ignoring');
+                return;
+            }
+            
+            console.log('✅ Valid question - processing:', question);
             hapticFeedback();
             
             // Check if this is a combo mode question
@@ -1801,6 +2455,10 @@
                 
                 // Send to combo endpoint (analyzes image + question together)
                 showLoading();
+                showProgressIndicator('⚡ Ultra-fast processing...', 0);
+                const networkStartTime = performance.now();
+                console.log('⏱️ LATENCY: Network request started at', networkStartTime.toFixed(2), 'ms');
+                
                 try {
                     console.log('📤 Sending to /combo_snap:', {
                         image_hash: hashToSend,
@@ -1816,6 +2474,13 @@
                         })
                     });
                     
+                    const networkEndTime = performance.now();
+                    const networkLatency = networkEndTime - networkStartTime;
+                    console.log('⏱️ LATENCY: Network request completed in', networkLatency.toFixed(2), 'ms');
+                    
+                    // Update progress indicator
+                    updateProgressMessage('⚡ Lightning-fast rendering...');
+                    
                     console.log('📥 Response status:', response.status);
                     console.log('📥 Response headers:', response.headers.get('content-type'));
                     
@@ -1829,14 +2494,36 @@
                     console.log('📥 Received combo answer:', data);
                     
                     if (data.answer) {
+                        const displayStartTime = performance.now();
                         // Display the combo response
                         elements.voiceQuestion.textContent = `Q: "${question}" (about screenshot)`;
-                        elements.voiceAnswer.textContent = data.answer;
+                        elements.voiceAnswer.innerHTML = formatAIResponse(data.answer);
                         elements.voiceTimestamp.textContent = new Date().toLocaleString();
                         elements.voiceAnswerContainer.classList.remove('hidden');
                         
                         // Also refresh history to show the new combo entry
                         await fetchHistory();
+                        
+                        const displayEndTime = performance.now();
+                        const displayLatency = displayEndTime - displayStartTime;
+                        const totalLatency = displayEndTime - startTime;
+                        
+                        console.log('⏱️ LATENCY: Display rendering completed in', displayLatency.toFixed(2), 'ms');
+                        console.log('⏱️ LATENCY: TOTAL END-TO-END LATENCY:', totalLatency.toFixed(2), 'ms');
+                        
+                        // Record latency data
+                        recordLatencyData({
+                            totalLatency: totalLatency,
+                            networkLatency: networkLatency,
+                            displayLatency: displayLatency,
+                            mode: 'Combo',
+                            timestamp: Date.now()
+                        });
+                        
+                        // IMPORTANT: Reset combo mode after successful processing
+                        console.log('✅ Combo processing complete - resetting mode');
+                        hideProgressIndicator();
+                        resetComboMode();
                         
                         // Scroll to voice answer
                         setTimeout(() => {
@@ -1848,10 +2535,14 @@
                     } else if (data.error) {
                         console.error('❌ Combo answer error:', data.error);
                         alert('Error: ' + data.error);
+                        // Reset combo mode on error
+                        resetComboMode();
                     }
                 } catch (error) {
                     console.error('❌ Error processing combo question:', error);
                     alert('Error processing combo question: ' + error.message);
+                    // Reset combo mode on error
+                    resetComboMode();
                 } finally {
                     hideLoading();
                 }
@@ -1863,6 +2554,9 @@
             elements.loadingSpinner.classList.remove('hidden');
             elements.loadingSpinner.classList.add('flex');
             
+            const networkStartTime = performance.now();
+            console.log('⏱️ LATENCY: Network request started at', networkStartTime.toFixed(2), 'ms');
+            
             try {
                 const response = await fetch('/voice_question', {
                     method: 'POST',
@@ -1870,16 +2564,41 @@
                     body: JSON.stringify({ question: question })
                 });
                 
+                const networkEndTime = performance.now();
+                const networkLatency = networkEndTime - networkStartTime;
+                console.log('⏱️ LATENCY: Network request completed in', networkLatency.toFixed(2), 'ms');
+                
                 const data = await response.json();
                 console.log('📥 Received voice answer:', data);
+                console.log('🔍 DEBUG: Response data:', JSON.stringify(data, null, 2));
                 
                 if (data.answer) {
+                    const displayStartTime = performance.now();
+                    console.log('🔍 DEBUG: Displaying voice answer:', data.answer);
                     elements.voiceQuestion.textContent = `Q: "${question}"`;
-                    elements.voiceAnswer.textContent = data.answer;
+                    elements.voiceAnswer.innerHTML = formatAIResponse(data.answer);
                     elements.voiceTimestamp.textContent = new Date().toLocaleString();
                     elements.voiceAnswerContainer.classList.remove('hidden');
+                    console.log('🔍 DEBUG: Voice answer container should be visible now');
+                    console.log('🔍 DEBUG: voiceAnswerContainer element:', elements.voiceAnswerContainer);
+                    console.log('🔍 DEBUG: voiceAnswer element:', elements.voiceAnswer);
                     
+                    const displayEndTime = performance.now();
+                    const displayLatency = displayEndTime - displayStartTime;
+                    const totalLatency = displayEndTime - startTime;
+                    
+                    console.log('⏱️ LATENCY: Display rendering completed in', displayLatency.toFixed(2), 'ms');
+                    console.log('⏱️ LATENCY: TOTAL END-TO-END LATENCY:', totalLatency.toFixed(2), 'ms');
                     console.log('✅ Voice answer displayed successfully');
+                    
+                    // Record latency data
+                    recordLatencyData({
+                        totalLatency: totalLatency,
+                        networkLatency: networkLatency,
+                        displayLatency: displayLatency,
+                        mode: 'Voice',
+                        timestamp: Date.now()
+                    });
                     
                     // Scroll to voice answer
                     setTimeout(() => {
@@ -1999,7 +2718,7 @@
 
         // Copy voice answer
         elements.copyVoiceBtn.addEventListener('click', () => {
-            const text = elements.voiceAnswer.textContent;
+            const text = elements.voiceAnswer.textContent || elements.voiceAnswer.innerText;
             navigator.clipboard.writeText(text).then(() => {
                 elements.copyVoiceBtn.textContent = '✅';
                 hapticFeedback();
@@ -2032,7 +2751,7 @@
         function syncFABStates() {
             // Sync microphone button appearance
             if (isListening && !isComboMode) {
-                elements.fabMicrophone.textContent = '🔴';
+                elements.fabMicrophone.textContent = '⏹️';
                 elements.fabMicrophone.classList.add('recording');
                 elements.fabMicrophone.style.background = '#EF4444'; // Red
             } else {
@@ -2044,12 +2763,12 @@
             // Sync combo button appearance
             if (isComboMode) {
                 if (isListening) {
-                    elements.fabCombo.textContent = '🔴';
+                    elements.fabCombo.textContent = '⏹️';
                     elements.fabCombo.classList.add('recording');
                     elements.fabCombo.style.background = '#EF4444'; // Red
                 } else {
-                    elements.fabCombo.textContent = '🔴';
-                    elements.fabCombo.style.background = '#DC2626'; // Dark red (waiting to speak)
+                    elements.fabCombo.textContent = '🎤';
+                    elements.fabCombo.style.background = '#2563EB'; // Blue (ready to start)
                 }
             } else {
                 elements.fabCombo.textContent = '📸🎤';
@@ -2063,10 +2782,29 @@
 
         // Initialize
         initMobileOptimizations();
-        initVoiceRecognition();
         fetchLatestAIResponse();
         fetchHistory();
         loadContext(); // Check if context exists and update button color
+        loadLatencyData(); // Load saved latency data
+        
+        // Lazy loading for history
+        let historyLoaded = false;
+        const historyObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting && !historyLoaded) {
+                    console.log('📚 Loading history (lazy load)');
+                    fetchLatestAIResponse();
+                    historyLoaded = true;
+                    historyObserver.disconnect();
+                }
+            });
+        });
+        
+        // Observe history panel
+        const historyPanel = document.getElementById('historyPanel');
+        if (historyPanel) {
+            historyObserver.observe(historyPanel);
+        }
         
         // Set "All" filter as active by default
         setTimeout(() => {

@@ -1,0 +1,30 @@
+[
+  {
+    "totalLatency": 14659.300000000745,
+    "networkLatency": 11339.800000000745,
+    "displayLatency": 3315.199999999255,
+    "mode": "Combo",
+    "timestamp": 1761215213197
+  },
+  {
+    "totalLatency": 11162.099999997765,
+    "networkLatency": 8205.20000000298,
+    "displayLatency": 2947.7999999970198,
+    "mode": "Combo",
+    "timestamp": 1761215645339
+  },
+  {
+    "totalLatency": 15034.900000002235,
+    "networkLatency": 8714.300000000745,
+    "displayLatency": 6313.5,
+    "mode": "Combo",
+    "timestamp": 1761215964546
+  },
+  {
+    "totalLatency": 9170.599999997765,
+    "networkLatency": 7162.699999999255,
+    "displayLatency": 1999.8999999985099,
+    "mode": "Combo",
+    "timestamp": 1761216702672
+  }
+]

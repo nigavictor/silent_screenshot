@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Azure Speech SDK Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        button { padding: 10px 20px; margin: 10px; font-size: 16px; }
+        .listening { background-color: #ff6b6b; color: white; }
+        .result { margin: 20px 0; padding: 10px; background-color: #f0f0f0; }
+    </style>
+</head>
+<body>
+    <h1>Azure Speech SDK Test</h1>
+    <button id="testBtn">🎤 Test Azure Speech</button>
+    <div id="status">Ready to test</div>
+    <div id="result" class="result"></div>
+
+    <!-- Azure Speech SDK -->
+    <script src="https://aka.ms/csspeech/jsbrowserpackageraw"></script>
+    <script src="https://cdn.jsdelivr.net/npm/microsoft-cognitiveservices-speech-sdk@latest/distrib/browser/microsoft.cognitiveservices.speech.sdk.bundle-min.js"></script>
+    <script>
+        // Wait for SDK to load and make it globally available
+        window.addEventListener('load', () => {
+            console.log('Test page loaded, checking Azure Speech SDK...');
+            console.log('typeof window.SpeechSDK:', typeof window.SpeechSDK);
+            console.log('typeof sdk:', typeof sdk);
+            console.log('typeof window.sdk:', typeof window.sdk);
+            console.log('typeof window.speechSdk:', typeof window.speechSdk);
+            
+            // Check for the correct Azure Speech SDK global variable
+            if (typeof window.SpeechSDK !== 'undefined') {
+                console.log('✅ Azure Speech SDK loaded as window.SpeechSDK');
+                console.log('SpeechSDK object:', window.SpeechSDK);
+            } else if (typeof sdk !== 'undefined') {
+                window.sdk = sdk;
+                console.log('✅ SDK made globally available as window.sdk');
+            } else if (typeof window.sdk !== 'undefined') {
+                console.log('✅ SDK already available as window.sdk');
+            } else {
+                console.error('❌ Azure Speech SDK not loaded');
+            }
+        });
+    </script>
+    <script src="/azure_speech_config.js"></script>
+    <script src="/azure_speech_recognition.js"></script>
+    
+    <script>
+        // Debug SDK loading
+        window.addEventListener('load', () => {
+            console.log('Page loaded, checking SDK...');
+            console.log('typeof sdk:', typeof sdk);
+            console.log('window.sdk:', window.sdk);
+            console.log('sdk available:', typeof sdk !== 'undefined');
+        });
+    </script>
+    
+    <script>
+        let azureRecognition = null;
+        let isListening = false;
+
+        async function initTest() {
+            try {
+                document.getElementById('status').textContent = 'Checking Azure Speech SDK...';
+                console.log('Starting Azure Speech SDK test...');
+                
+                // Wait for SDK to load
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                
+                // Check if SDK is available
+                console.log('Checking SDK availability...');
+                console.log('typeof window.SpeechSDK:', typeof window.SpeechSDK);
+                console.log('typeof sdk:', typeof sdk);
+                console.log('typeof window.sdk:', typeof window.sdk);
+                console.log('typeof window.speechSdk:', typeof window.speechSdk);
+                console.log('window.SpeechSDK object:', window.SpeechSDK);
+                console.log('sdk object:', sdk);
+                console.log('window.sdk object:', window.sdk);
+                console.log('window.speechSdk object:', window.speechSdk);
+                
+                if (typeof window.SpeechSDK === 'undefined' && typeof sdk === 'undefined' && typeof window.sdk === 'undefined' && typeof window.speechSdk === 'undefined') {
+                    document.getElementById('status').textContent = '❌ Azure Speech SDK not loaded - check console for details';
+                    console.error('SDK not available');
+                    return;
+                }
+                
+                document.getElementById('status').textContent = 'SDK loaded, initializing...';
+                console.log('SDK found, creating recognition instance...');
+                
+                azureRecognition = new AzureSpeechRecognition(window.azureSpeechConfig);
+                console.log('Recognition instance created, initializing...');
+                
+                const initialized = await azureRecognition.initialize();
+                console.log('Initialization result:', initialized);
+                
+                if (initialized) {
+                    document.getElementById('status').textContent = '✅ Azure Speech SDK initialized';
+                    console.log('✅ Azure Speech SDK ready');
+                    
+                    azureRecognition.setOnStart(() => {
+                        isListening = true;
+                        document.getElementById('testBtn').textContent = '⏹️ Stop';
+                        document.getElementById('testBtn').classList.add('listening');
+                        document.getElementById('status').textContent = '🎤 Listening...';
+                        console.log('🎤 Started listening');
+                    });
+
+                    azureRecognition.setOnEnd(() => {
+                        isListening = false;
+                        document.getElementById('testBtn').textContent = '🎤 Test Azure Speech';
+                        document.getElementById('testBtn').classList.remove('listening');
+                        document.getElementById('status').textContent = 'Ready to test';
+                        console.log('⏹️ Stopped listening');
+                    });
+
+                    azureRecognition.setOnResult((transcript) => {
+                        document.getElementById('result').textContent = 'Heard: ' + transcript;
+                        console.log('🎉 Result:', transcript);
+                    });
+
+                    azureRecognition.setOnError((error) => {
+                        document.getElementById('status').textContent = 'Error: ' + error;
+                        console.error('❌ Azure Speech Error:', error);
+                    });
+                } else {
+                    document.getElementById('status').textContent = '❌ Failed to initialize Azure Speech SDK';
+                    console.error('❌ Initialization failed');
+                }
+            } catch (error) {
+                document.getElementById('status').textContent = '❌ Error: ' + error.message;
+                console.error('❌ Test Error:', error);
+            }
+        }
+
+        document.getElementById('testBtn').addEventListener('click', async () => {
+            if (isListening) {
+                await azureRecognition.stop();
+            } else {
+                await azureRecognition.start();
+            }
+        });
+
+        // Initialize on page load
+        initTest();
+    </script>
+</body>
+</html>

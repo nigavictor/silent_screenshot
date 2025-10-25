@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comprehensive Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        button { padding: 15px 30px; margin: 10px; font-size: 18px; }
+        .status { margin: 20px 0; padding: 10px; background-color: #f0f0f0; }
+        .result { margin: 20px 0; padding: 10px; background-color: #e8f5e8; }
+        .error { background-color: #ffe8e8; }
+    </style>
+</head>
+<body>
+    <h1>Comprehensive Functionality Test</h1>
+    
+    <h2>1. Voice Recognition Test</h2>
+    <button id="voiceBtn">🎤 Voice Test</button>
+    <div id="voiceStatus" class="status">Initializing...</div>
+    <div id="voiceResult" class="result"></div>
+    
+    <h2>2. History Test</h2>
+    <button id="historyBtn">📋 Load History</button>
+    <div id="historyStatus" class="status">Ready</div>
+    <div id="historyResult" class="result"></div>
+    
+    <h2>3. Screenshot Test</h2>
+    <button id="screenshotBtn">📸 Take Screenshot</button>
+    <div id="screenshotStatus" class="status">Ready</div>
+    <div id="screenshotResult" class="result"></div>
+    
+    <h2>4. Azure Speech Status</h2>
+    <button id="azureStatusBtn">🔍 Check Azure Status</button>
+    <div id="azureStatus" class="status">Ready</div>
+    <div id="azureResult" class="result"></div>
+
+    <script>
+        // Voice functionality
+        let mediaRecorder = null;
+        let isRecording = false;
+        
+        async function initVoice() {
+            try {
+                console.log('🔄 Initializing voice...');
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(stream);
+                
+                mediaRecorder.ondataavailable = (event) => {
+                    if (event.data.size > 0) {
+                        console.log('📊 Audio data:', event.data.size, 'bytes');
+                    }
+                };
+                
+                mediaRecorder.onstop = async () => {
+                    console.log('⏹️ Recording stopped');
+                    document.getElementById('voiceStatus').textContent = 'Processing...';
+                    
+                    // Create blob and send to server
+                    const audioBlob = new Blob([], { type: 'audio/wav' });
+                    await sendVoiceToServer(audioBlob);
+                };
+                
+                document.getElementById('voiceStatus').textContent = '✅ Voice ready';
+                console.log('✅ Voice initialized');
+                return true;
+            } catch (error) {
+                console.error('❌ Voice failed:', error);
+                document.getElementById('voiceStatus').textContent = '❌ Voice failed: ' + error.message;
+                return false;
+            }
+        }
+        
+        async function sendVoiceToServer(audioBlob) {
+            try {
+                const formData = new FormData();
+                formData.append('audio_file', audioBlob, 'recording.wav');
+                
+                const response = await fetch('/recognize_speech', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    document.getElementById('voiceResult').textContent = 'Heard: ' + result.transcript;
+                    document.getElementById('voiceStatus').textContent = '✅ Voice recognition successful';
+                } else {
+                    document.getElementById('voiceResult').textContent = 'Error: ' + result.error;
+                    document.getElementById('voiceStatus').textContent = '❌ Voice recognition failed';
+                }
+            } catch (error) {
+                console.error('❌ Voice server error:', error);
+                document.getElementById('voiceResult').textContent = 'Server error: ' + error.message;
+                document.getElementById('voiceStatus').textContent = '❌ Server error';
+            }
+        }
+        
+        // Voice button handler
+        document.getElementById('voiceBtn').addEventListener('click', async () => {
+            console.log('🎤 Voice button clicked');
+            
+            if (!mediaRecorder) {
+                const success = await initVoice();
+                if (!success) return;
+            }
+            
+            if (isRecording) {
+                mediaRecorder.stop();
+                isRecording = false;
+                document.getElementById('voiceBtn').textContent = '🎤 Voice Test';
+                document.getElementById('voiceStatus').textContent = 'Stopping...';
+            } else {
+                mediaRecorder.start();
+                isRecording = true;
+                document.getElementById('voiceBtn').textContent = '⏹️ Stop';
+                document.getElementById('voiceStatus').textContent = '🎤 Recording...';
+            }
+        });
+        
+        // History test
+        document.getElementById('historyBtn').addEventListener('click', async () => {
+            console.log('📋 History button clicked');
+            document.getElementById('historyStatus').textContent = 'Loading...';
+            
+            try {
+                const response = await fetch('/history');
+                const history = await response.json();
+                
+                document.getElementById('historyResult').textContent = `Found ${history.length} history entries`;
+                document.getElementById('historyStatus').textContent = '✅ History loaded';
+                console.log('✅ History loaded:', history.length, 'entries');
+            } catch (error) {
+                console.error('❌ History error:', error);
+                document.getElementById('historyResult').textContent = 'Error: ' + error.message;
+                document.getElementById('historyStatus').textContent = '❌ History failed';
+            }
+        });
+        
+        // Screenshot test
+        document.getElementById('screenshotBtn').addEventListener('click', async () => {
+            console.log('📸 Screenshot button clicked');
+            document.getElementById('screenshotStatus').textContent = 'Taking screenshot...';
+            
+            try {
+                const response = await fetch('/take_screenshot', {
+                    method: 'POST'
+                });
+                const result = await response.json();
+                
+                if (result.success) {
+                    document.getElementById('screenshotResult').textContent = 'Screenshot taken: ' + result.image_hash;
+                    document.getElementById('screenshotStatus').textContent = '✅ Screenshot successful';
+                } else {
+                    document.getElementById('screenshotResult').textContent = 'Error: ' + result.error;
+                    document.getElementById('screenshotStatus').textContent = '❌ Screenshot failed';
+                }
+            } catch (error) {
+                console.error('❌ Screenshot error:', error);
+                document.getElementById('screenshotResult').textContent = 'Error: ' + error.message;
+                document.getElementById('screenshotStatus').textContent = '❌ Screenshot failed';
+            }
+        });
+        
+        // Azure status test
+        document.getElementById('azureStatusBtn').addEventListener('click', async () => {
+            console.log('🔍 Azure status button clicked');
+            document.getElementById('azureStatus').textContent = 'Checking...';
+            
+            try {
+                const response = await fetch('/azure_speech_status');
+                const status = await response.json();
+                
+                document.getElementById('azureResult').textContent = JSON.stringify(status, null, 2);
+                document.getElementById('azureStatus').textContent = '✅ Azure status loaded';
+                console.log('✅ Azure status:', status);
+            } catch (error) {
+                console.error('❌ Azure status error:', error);
+                document.getElementById('azureResult').textContent = 'Error: ' + error.message;
+                document.getElementById('azureStatus').textContent = '❌ Azure status failed';
+            }
+        });
+        
+        // Initialize on load
+        window.addEventListener('load', () => {
+            console.log('🔄 Page loaded, running comprehensive test...');
+            document.getElementById('voiceStatus').textContent = 'Ready to test';
+            document.getElementById('historyStatus').textContent = 'Ready to test';
+            document.getElementById('screenshotStatus').textContent = 'Ready to test';
+            document.getElementById('azureStatus').textContent = 'Ready to test';
+        });
+    </script>
+</body>
+</html>

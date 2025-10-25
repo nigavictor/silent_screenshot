@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alternative Azure Speech SDK Test</title>
+</head>
+<body>
+    <h1>Alternative Azure Speech SDK Test</h1>
+    <div id="status">Loading...</div>
+    <div id="result"></div>
+
+    <!-- Try alternative SDK loading -->
+    <script src="https://cdn.jsdelivr.net/npm/microsoft-cognitiveservices-speech-sdk@latest/distrib/browser/microsoft.cognitiveservices.speech.sdk.bundle-min.js"></script>
+    <script>
+        // Test alternative SDK loading
+        window.addEventListener('load', () => {
+            console.log('=== ALTERNATIVE SDK TEST ===');
+            console.log('typeof sdk:', typeof sdk);
+            console.log('typeof window.sdk:', typeof window.sdk);
+            console.log('typeof window.SpeechSDK:', typeof window.SpeechSDK);
+            console.log('typeof window.speechSdk:', typeof window.speechSdk);
+            console.log('typeof window.speech:', typeof window.speech);
+            
+            // Check all possible global variables
+            const possibleVars = ['sdk', 'window.sdk', 'window.SpeechSDK', 'window.speechSdk', 'window.speech'];
+            let found = false;
+            
+            for (const varName of possibleVars) {
+                try {
+                    const value = eval(varName);
+                    if (value && typeof value === 'object') {
+                        console.log(`✅ Found SDK as ${varName}:`, value);
+                        found = true;
+                        break;
+                    }
+                } catch (e) {
+                    console.log(`❌ ${varName} not found`);
+                }
+            }
+            
+            if (found) {
+                document.getElementById('status').textContent = '✅ Azure Speech SDK loaded';
+                document.getElementById('result').textContent = 'SDK is available!';
+            } else {
+                document.getElementById('status').textContent = '❌ Azure Speech SDK not loaded';
+                document.getElementById('result').textContent = 'Check console for details';
+            }
+        });
+    </script>
+</body>
+</html>

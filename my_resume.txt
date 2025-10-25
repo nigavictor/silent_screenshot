@@ -83,6 +83,56 @@ Jun 2008 – Sep 2022 | Nairobi, Kenya
 
 **Technologies:** Python, SQL, Apache Spark, Cloud platforms, AI/ML tools
 
+## Key Projects
+
+### Project 1: AI Knowledge Assistant for Public Health Research (RAG Pipeline)
+**Overview:** Developed an LLM-powered research assistant that allows users to query population and health survey data using natural language.
+
+**Implementation Details:**
+- Built a Retrieval-Augmented Generation (RAG) system using LangChain for orchestration and FAISS as the vector store for document embeddings
+- Ingested PDFs and CSVs containing health datasets and generated embeddings using OpenAI's text-embedding-3-large model
+- Integrated GPT-4 Turbo API for context-aware question answering and summarization
+- Developed a FastAPI backend exposing secure REST endpoints consumed by a simple web dashboard
+- Containerized the application using Docker and deployed it on AWS ECS Fargate with auto-scaling enabled
+- Implemented CI/CD via GitHub Actions, and provisioned all infrastructure through Terraform
+- Configured Prometheus and Grafana for real-time latency and API performance monitoring
+
+**Impact:** Enabled faster access to FAIR-compliant health research data while reducing manual data lookup time by over 80%.
+
+**Key Tools:** Python, LangChain, FAISS, OpenAI API, FastAPI, Docker, AWS ECS, Terraform, GitHub Actions, Prometheus, Grafana
+
+### Project 2: Mobile Malaria Detection System using TensorFlow Lite
+**Overview:** Designed and deployed a mobile AI system for malaria detection from microscopic blood cell images, optimized for offline use in field environments.
+
+**Implementation Details:**
+- Trained a Convolutional Neural Network (CNN) using TensorFlow on the NIH malaria dataset to classify parasitized vs. uninfected cells
+- Applied model quantization and converted the trained model to TensorFlow Lite (TFLite) to reduce memory footprint and latency for mobile inference
+- Built an Android app (Kotlin) that uses the TFLite model for real-time predictions directly on the device
+- Developed a Triton Inference Server-based API to handle cloud verification requests for model benchmarking and comparison
+- Containerized the inference API with Docker and deployed it on Azure Kubernetes Service (AKS)
+- Automated model deployment and versioning through MLflow, integrated with GitHub Actions for continuous delivery
+- Configured Prometheus and Grafana dashboards to track inference accuracy, model drift, and system uptime
+
+**Impact:** Delivered a field-deployable, low-latency AI model with 95% classification accuracy, enabling reliable malaria screening in low-connectivity areas.
+
+**Key Tools:** TensorFlow, TensorFlow Lite, MLflow, Triton Inference Server, Docker, Azure AKS, GitHub Actions, Prometheus, Grafana, Kotlin
+
+### Project 3: Cloud-Native MLOps Pipeline for Scalable Model Deployment
+**Overview:** Implemented a cloud-based MLOps architecture to automate the training, deployment, and monitoring of machine learning models for data-driven applications.
+
+**Implementation Details:**
+- Built the end-to-end pipeline using MLflow for experiment tracking, model versioning, and automated deployment
+- Deployed model services via TensorFlow Serving on AWS EKS (Kubernetes) using containerized Docker images
+- Wrote Terraform scripts to manage AWS infrastructure, including ECR, EKS, and S3 for artifact storage
+- Set up GitHub Actions for continuous integration and deployment triggered by model registry events
+- Integrated Prometheus and Grafana to monitor inference latency, API uptime, and cluster resource utilization
+- Implemented PostgreSQL as a centralized metadata database for experiment and pipeline tracking
+- Enforced security best practices using private VPCs, IAM roles, and encrypted data storage
+
+**Impact:** Reduced model deployment cycle from hours to minutes, improved system reliability, and achieved a 30% reduction in monthly infrastructure costs through optimized provisioning.
+
+**Key Tools:** MLflow, TensorFlow Serving, Docker, Kubernetes (EKS), Terraform, GitHub Actions, Prometheus, Grafana, PostgreSQL, AWS CloudWatch
+
 ## Education
 
 ### KCA University

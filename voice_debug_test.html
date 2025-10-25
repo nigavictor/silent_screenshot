@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice Debug Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        button { padding: 15px 30px; margin: 10px; font-size: 18px; }
+        .listening { background-color: #ff6b6b; color: white; }
+        .status { margin: 20px 0; padding: 10px; background-color: #f0f0f0; }
+    </style>
+</head>
+<body>
+    <h1>Voice Debug Test</h1>
+    <button id="voiceBtn">🎤 Voice Test</button>
+    <div id="status" class="status">Initializing...</div>
+    <div id="result"></div>
+
+    <script>
+        let mediaRecorder = null;
+        let audioChunks = [];
+        let isRecording = false;
+        let isListening = false;
+
+        // Initialize audio recording
+        async function initAudioRecording() {
+            try {
+                console.log('🔄 Requesting microphone access...');
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                console.log('✅ Microphone access granted');
+                
+                mediaRecorder = new MediaRecorder(stream);
+                console.log('✅ MediaRecorder created');
+                
+                mediaRecorder.ondataavailable = (event) => {
+                    console.log('📊 Audio data available:', event.data.size, 'bytes');
+                    if (event.data.size > 0) {
+                        audioChunks.push(event.data);
+                    }
+                };
+                
+                mediaRecorder.onstop = async () => {
+                    console.log('⏹️ Recording stopped, processing audio...');
+                    const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+                    audioChunks = [];
+                    
+                    console.log('📤 Sending audio to server...', audioBlob.size, 'bytes');
+                    await sendAudioToServer(audioBlob);
+                };
+                
+                document.getElementById('status').textContent = '✅ Audio recording ready';
+                console.log('✅ Audio recording initialized successfully');
+                return true;
+            } catch (error) {
+                console.error('❌ Failed to initialize audio recording:', error);
+                document.getElementById('status').textContent = '❌ Audio recording failed: ' + error.message;
+                return false;
+            }
+        }
+        
+        // Send audio to server
+        async function sendAudioToServer(audioBlob) {
+            try {
+                const formData = new FormData();
+                formData.append('audio_file', audioBlob, 'recording.wav');
+                
+                console.log('📤 Sending to /recognize_speech...');
+                const response = await fetch('/recognize_speech', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                console.log('📥 Server response:', result);
+                
+                if (result.success) {
+                    document.getElementById('result').textContent = 'Heard: ' + result.transcript;
+                    console.log('✅ Speech recognized:', result.transcript);
+                } else {
+                    document.getElementById('result').textContent = 'Error: ' + result.error;
+                    console.error('❌ Speech recognition failed:', result.error);
+                }
+            } catch (error) {
+                console.error('❌ Error sending audio to server:', error);
+                document.getElementById('result').textContent = 'Error: ' + error.message;
+            }
+        }
+        
+        // Start recording
+        function startRecording() {
+            if (mediaRecorder && mediaRecorder.state === 'inactive') {
+                audioChunks = [];
+                mediaRecorder.start();
+                isRecording = true;
+                isListening = true;
+                document.getElementById('voiceBtn').textContent = '⏹️ Stop';
+                document.getElementById('voiceBtn').classList.add('listening');
+                document.getElementById('status').textContent = '🎤 Recording...';
+                console.log('🎤 Recording started');
+            }
+        }
+        
+        // Stop recording
+        function stopRecording() {
+            if (mediaRecorder && mediaRecorder.state === 'recording') {
+                mediaRecorder.stop();
+                isRecording = false;
+                isListening = false;
+                document.getElementById('voiceBtn').textContent = '🎤 Voice Test';
+                document.getElementById('voiceBtn').classList.remove('listening');
+                document.getElementById('status').textContent = 'Processing...';
+                console.log('⏹️ Recording stopped');
+            }
+        }
+
+        // Voice button click handler
+        document.getElementById('voiceBtn').addEventListener('click', () => {
+            console.log('🎤 Voice button clicked');
+            console.log('MediaRecorder:', mediaRecorder);
+            console.log('Is recording:', isRecording);
+            console.log('Is listening:', isListening);
+            
+            if (!mediaRecorder) {
+                console.error('❌ MediaRecorder not available');
+                alert('Audio recording not available');
+                return;
+            }
+
+            if (isRecording) {
+                console.log('⏹️ Stopping recording...');
+                stopRecording();
+            } else {
+                console.log('🎤 Starting recording...');
+                startRecording();
+            }
+        });
+
+        // Initialize on page load
+        window.addEventListener('load', async () => {
+            console.log('🔄 Page loaded, initializing audio recording...');
+            const initialized = await initAudioRecording();
+            if (!initialized) {
+                document.getElementById('voiceBtn').disabled = true;
+            }
+        });
+    </script>
+</body>
+</html>

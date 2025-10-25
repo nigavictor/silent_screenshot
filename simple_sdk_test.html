@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Azure Speech SDK Test</title>
+</head>
+<body>
+    <h1>Simple Azure Speech SDK Test</h1>
+    <div id="status">Loading...</div>
+    <div id="result"></div>
+
+    <!-- Try different SDK loading methods -->
+    <script src="https://aka.ms/csspeech/jsbrowserpackageraw"></script>
+    <script>
+        // Test 1: Check if SDK loaded immediately
+        console.log('=== IMMEDIATE CHECK ===');
+        console.log('typeof sdk:', typeof sdk);
+        console.log('typeof window.sdk:', typeof window.sdk);
+        console.log('typeof window.SpeechSDK:', typeof window.SpeechSDK);
+        console.log('typeof window.speechSdk:', typeof window.speechSdk);
+        
+        // Test 2: Check after page load
+        window.addEventListener('load', () => {
+            console.log('=== AFTER PAGE LOAD ===');
+            console.log('typeof sdk:', typeof sdk);
+            console.log('typeof window.sdk:', typeof window.sdk);
+            console.log('typeof window.SpeechSDK:', typeof window.SpeechSDK);
+            console.log('typeof window.speechSdk:', typeof window.speechSdk);
+            
+            // Test 3: Check after delay
+            setTimeout(() => {
+                console.log('=== AFTER 3 SECOND DELAY ===');
+                console.log('typeof sdk:', typeof sdk);
+                console.log('typeof window.sdk:', typeof window.sdk);
+                console.log('typeof window.SpeechSDK:', typeof window.SpeechSDK);
+                console.log('typeof window.speechSdk:', typeof window.speechSdk);
+                
+                // Update status
+                if (typeof window.SpeechSDK !== 'undefined') {
+                    document.getElementById('status').textContent = '✅ Azure Speech SDK loaded as window.SpeechSDK';
+                    document.getElementById('result').textContent = 'SDK is available!';
+                } else if (typeof sdk !== 'undefined') {
+                    document.getElementById('status').textContent = '✅ SDK loaded as global sdk';
+                    document.getElementById('result').textContent = 'SDK is available!';
+                } else {
+                    document.getElementById('status').textContent = '❌ Azure Speech SDK not loaded';
+                    document.getElementById('result').textContent = 'Check console for details';
+                }
+            }, 3000);
+        });
+    </script>
+</body>
+</html>

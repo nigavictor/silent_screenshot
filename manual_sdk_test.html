@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manual Azure Speech SDK Test</title>
+</head>
+<body>
+    <h1>Manual Azure Speech SDK Test</h1>
+    <div id="status">Loading...</div>
+    <div id="result"></div>
+    <button onclick="testSDK()">Test SDK</button>
+
+    <script>
+        // Manual SDK loading test
+        function testSDK() {
+            console.log('=== MANUAL SDK TEST ===');
+            
+            // Check all possible global variables
+            const checks = [
+                { name: 'sdk', value: typeof sdk !== 'undefined' ? sdk : 'undefined' },
+                { name: 'window.sdk', value: typeof window.sdk !== 'undefined' ? window.sdk : 'undefined' },
+                { name: 'window.SpeechSDK', value: typeof window.SpeechSDK !== 'undefined' ? window.SpeechSDK : 'undefined' },
+                { name: 'window.speechSdk', value: typeof window.speechSdk !== 'undefined' ? window.speechSdk : 'undefined' },
+                { name: 'window.speech', value: typeof window.speech !== 'undefined' ? window.speech : 'undefined' }
+            ];
+            
+            checks.forEach(check => {
+                console.log(`${check.name}:`, check.value);
+            });
+            
+            // Try to load SDK manually
+            const script = document.createElement('script');
+            script.src = 'https://aka.ms/csspeech/jsbrowserpackageraw';
+            script.onload = () => {
+                console.log('Script loaded, checking again...');
+                setTimeout(() => {
+                    console.log('After manual load:');
+                    checks.forEach(check => {
+                        try {
+                            const value = eval(check.name);
+                            console.log(`${check.name}:`, value);
+                        } catch (e) {
+                            console.log(`${check.name}: not found`);
+                        }
+                    });
+                }, 1000);
+            };
+            script.onerror = () => {
+                console.error('Failed to load SDK script');
+            };
+            document.head.appendChild(script);
+        }
+        
+        // Auto-test on page load
+        window.addEventListener('load', () => {
+            document.getElementById('status').textContent = 'Page loaded, click Test SDK button';
+        });
+    </script>
+</body>
+</html>

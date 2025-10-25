@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Working Voice Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        button { padding: 15px 30px; margin: 10px; font-size: 18px; }
+        .listening { background-color: #ff6b6b; color: white; }
+        .status { margin: 20px 0; padding: 10px; background-color: #f0f0f0; }
+    </style>
+</head>
+<body>
+    <h1>Working Voice Test</h1>
+    <button id="voiceBtn">🎤 Voice</button>
+    <div id="status" class="status">Initializing...</div>
+    <div id="result"></div>
+
+    <script>
+        // Simple working voice implementation
+        let mediaRecorder = null;
+        let audioChunks = [];
+        let isRecording = false;
+        
+        // Initialize everything
+        async function init() {
+            try {
+                console.log('🔄 Initializing...');
+                
+                // Get audio stream
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(stream);
+                
+                mediaRecorder.ondataavailable = (event) => {
+                    if (event.data.size > 0) {
+                        audioChunks.push(event.data);
+                    }
+                };
+                
+                mediaRecorder.onstop = async () => {
+                    console.log('⏹️ Recording stopped');
+                    const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+                    audioChunks = [];
+                    
+                    // Send to server
+                    await sendToServer(audioBlob);
+                };
+                
+                document.getElementById('status').textContent = '✅ Ready';
+                console.log('✅ Initialized successfully');
+                
+            } catch (error) {
+                console.error('❌ Initialization failed:', error);
+                document.getElementById('status').textContent = '❌ Failed: ' + error.message;
+            }
+        }
+        
+        // Send audio to server
+        async function sendToServer(audioBlob) {
+            try {
+                const formData = new FormData();
+                formData.append('audio_file', audioBlob, 'recording.wav');
+                
+                const response = await fetch('/recognize_speech', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    document.getElementById('result').textContent = 'Heard: ' + result.transcript;
+                    console.log('✅ Speech recognized:', result.transcript);
+                } else {
+                    document.getElementById('result').textContent = 'Error: ' + result.error;
+                    console.error('❌ Recognition failed:', result.error);
+                }
+            } catch (error) {
+                console.error('❌ Server error:', error);
+                document.getElementById('result').textContent = 'Server error: ' + error.message;
+            }
+        }
+        
+        // Voice button handler
+        document.getElementById('voiceBtn').addEventListener('click', () => {
+            console.log('🎤 Voice button clicked');
+            
+            if (isRecording) {
+                // Stop recording
+                mediaRecorder.stop();
+                isRecording = false;
+                document.getElementById('voiceBtn').textContent = '🎤 Voice';
+                document.getElementById('voiceBtn').classList.remove('listening');
+                document.getElementById('status').textContent = 'Processing...';
+            } else {
+                // Start recording
+                audioChunks = [];
+                mediaRecorder.start();
+                isRecording = true;
+                document.getElementById('voiceBtn').textContent = '⏹️ Stop';
+                document.getElementById('voiceBtn').classList.add('listening');
+                document.getElementById('status').textContent = '🎤 Recording...';
+            }
+        });
+        
+        // Initialize on load
+        window.addEventListener('load', init);
+    </script>
+</body>
+</html>

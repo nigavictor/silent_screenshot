@@ -1,0 +1,23 @@
+{
+  "name": "silent_screenshot",
+  "version": "1.0.0",
+  "description": "This app silently captures screenshots on Ubuntu (X11) and sends them to Replicate (GPT-4.1-mini) for explanation. Results are displayed in a local FastAPI web interface accessible via mobile.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nigavictor/silent_screenshot.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/nigavictor/silent_screenshot/issues"
+  },
+  "homepage": "https://github.com/nigavictor/silent_screenshot#readme",
+  "dependencies": {
+    "microsoft-cognitiveservices-speech-sdk": "^1.46.0"
+  }
+}

@@ -1,145 +1,75 @@
-# Data Engineer Role at mindit.io (via Workforce Africa)
+# MACHINE LEARNING(ML)/DATA ENGINEER - APHRC
 
 ## Company
-mindit.io
+The African Population and Health Research Center (APHRC)
 
 ## Role
-Data Engineer
+Machine Learning/Data Engineer
 
-## Primary Technical Proficiencies (REQUIRED)
+## About APHRC
+The African Population and Health Research Center (APHRC) is a premier research-to-policy institution, generating evidence, strengthening research and related capacity in the African research and development ecosystem, and engaging policy to inform action on health and development. APHRC seeks to drive change by developing strong African research leadership and promoting evidence-informed decision-making (EIDM) across sub-Saharan Africa. APHRC is cognizant of Africa's rapidly evolving data ecosystem, which presents both opportunities and challenges, particularly in ensuring secure data sharing while safeguarding individual privacy.
 
-### SQL Server Product Suite
-- SQL Server Management Studio (SSMS) - Strong expertise required
-- SQL Server Integration Services (SSIS) - Strong expertise required
-- SQL Server Analysis Services (SSAS) - Strong expertise required
-- SQL Server Reporting Services (SSRS) - Strong expertise required
+## Key Responsibilities
+The Center operates on the principle that data is a public good and champions the Findable, Accessible, Interoperable, and Reusable (FAIR) principles of data management to facilitate secure, timely, and user-friendly data access and sharing, ensuring it is available to all authorized users. The Machine Learning specialist will bring essential competencies in mobile AI/ML integration, scalable backend systems, and cloud-native DevOps, positioning DSP at the forefront of AI innovation:
 
-### Microsoft Azure Cloud Resources
-- Azure Data Factory (ADF) - Solid experience required
-- Logic Apps - Solid experience required
-- CI/CD practices for smooth data and process integration
+- Integrate and deploy AI/ML models and LLMs within mobile and web applications
+- Develop, manage, and optimize Dockerized AI services
+- Ensure high availability, scalability, and security across cloud and on-prem systems
+- Automate and streamline CI/CD pipelines to facilitate seamless updates
+- Implement cost-monitoring and optimization strategies for cloud resources
+- Develop comprehensive disaster recovery plans for critical AI services
+- Maintain secure and efficient API interactions with AI models
+- Monitor, measure, and enhance API latency for real-time responsiveness
+- Document AI workflows and data pipelines to facilitate cross-team collaboration
 
-### Programming
-- Python - Proficient for complex data processing and analysis
-- PySpark - Proficient for complex data processing and analysis
+## Education, Experience & Core Competencies
 
-## Main Technologies (CORE REQUIREMENTS)
+### Required Qualifications
+- Bachelor's degree in Computer Science, Data Science, or related field with specialization in AI/ML
+- Two (2) years of experience in DevOps/cloud roles, including at least one (1) year specifically dedicated to AI model deployment
 
-### Azure Databricks and Spark Ecosystem
-- Azure Databricks - Strong knowledge required
-- Apache Spark
-- Spark SQL
-- PySpark
-- Delta Tables
-- Lakehouse architecture
+### Technical Expertise
 
-### Data Integration
-- Azure Data Factory for data orchestration
-- Transformation pipelines
-- ETL design and implementation
+#### AI/ML Integration
+- Hands-on experience integrating ML models (TensorFlow Lite, PyTorch) into mobile applications
+- Proficiency with Large Language Model (LLM) APIs such as OpenAI, DeepSeek, Claude, and Llama, including advanced prompt engineering techniques
+- Experience in building Retrieval-Augmented Generation (RAG) pipelines, fine-tuning, and developing agent-based systems
+- Strong familiarity with AI orchestration frameworks (LangChain)
+- Knowledge and practical experience with vector databases (FAISS)
 
-## Nice to Have (Bonus Skills)
+#### Data Engineering
+- Proficiency in Python data transformation tools, including pandas, NumPy, scikit-learn, and pyCaret
+- Familiarity with ML model deployment tools (MLflow)
+- Knowledge of model quantization and edge AI for efficient on-device inference
+- Experience with model serving platforms like TensorFlow Serving or Triton Inference Server
 
-### Data Architecture
-- Azure Data Lake experience
-- Lakehouse paradigm understanding
-- Willingness to learn more
+#### Cloud & Infrastructure
+- Expertise with containerization technologies (Docker) and orchestration platforms (Kubernetes—EKS, AKS)
+- Mastery of cloud services on AWS, Azure, or on-prem equivalents such as OpenStack
+- Strong experience in Infrastructure as Code (IaC) tools (Terraform)
+- Proficient in setting up CI/CD pipelines (GitHub Actions)
+- Familiarity with monitoring and logging solutions (Prometheus, Grafana)
 
-### Data Visualization & Modeling
-- DAX for data modeling
-- Power BI for enhanced data insights and visualization
+#### Database & Performance
+- Competency in database scaling and management, specifically PostgreSQL/MySQL for AI workloads
+- Strong analytical skills to troubleshoot and solve deployment bottlenecks
+- Ability to manage and optimize cloud/on-prem infrastructure costs
 
-### Advanced Integration
-- Azure Fabric for integration
-- ADF Dataflows for streamlined data transformations
+#### Security & Architecture
+- Security-focused mindset to ensure robust, secure AI application deployments
+- Proven capability in designing scalable and efficient AI architectures
 
-## Interview Focus Areas (KEY EVALUATION TOPICS)
-
-### 1. Tools & Platforms
-Be ready to discuss comfort level with:
-- Azure Data Factory
-- SSIS
-- Databricks
-- Power BI
-
-### 2. Data Wrangling & Transformation
-Practical coding expected in:
-- SQL/T-SQL
-- Python
-- DAX
-- Real-world use cases (e.g., Row-Level Security)
-
-### 3. ETL & Architecture
-- ETL design approach
-- Bronze/Silver/Gold layer structuring (Medallion Architecture)
-- Examples from past project work
-
-### 4. Semantic Models & Security
-- Modeling techniques
-- Handling cardinality
-- Security implementation:
-  - Views
-  - Stored procedures
-  - Semantic layers
-
-### 5. Big Data Practices
-- Best practices for large fact/dimension tables
-- Indexing strategies
-- CTEs (Common Table Expressions)
-- CTAS (Create Table As Select)
-- Materialized tables
-
-## Specific Expectations from Candidate
-
-### CV Requirements
-They want the CV to emphasize:
-
-1. **SQL Server Tools Expertise**
-   - SSMS, SSIS, SSAS, SSRS experience and proficiency level
-
-2. **Azure Resources Experience**
-   - Data Factory projects
-   - Logic Apps implementations
-   - CI/CD pipelines
-
-3. **Python & PySpark Projects**
-   - Data processing examples
-   - Analysis projects
-   - Scale of data handled
-
-4. **Azure Databricks & Spark**
-   - Specific projects using Databricks
-   - Spark SQL implementations
-   - Delta Tables usage
-   - Lakehouse architecture experience
-
-5. **Data Integration Projects**
-   - ADF orchestration examples
-   - Pipeline design and implementation
-
-### Project Details Needed
-For each relevant project, include:
-- Project name and objective
-- Duration (e.g., 6 months, 1 year)
-- Your specific role and contributions
-- Technologies used
-- Scale/impact of the work
-
-## Role Summary
-This is a hands-on Data Engineer position requiring:
-- Strong Microsoft SQL Server stack expertise
-- Solid Azure cloud data engineering skills
-- Python/PySpark proficiency
-- Experience with modern data architectures (Lakehouse, Medallion)
-- Ability to design and implement ETL pipelines
-- Data modeling and security implementation skills
-- Big data best practices knowledge
+### Soft Skills
+- Excellent documentation and knowledge-sharing abilities
+- Excellent teamwork and communication skills
+- Strong problem-solving and analytical thinking capabilities
+- Ability to work in a research-focused, policy-driven environment
 
 ## Key Success Factors
-- Proven track record with SQL Server suite
-- Demonstrable Azure Data Factory experience
-- Real-world Databricks and Spark projects
-- Understanding of data architecture patterns
-- Security-conscious data engineering approach
-- Ability to work with large-scale datasets
-- Strong coding skills in SQL, Python, DAX
+- Proven track record with AI/ML model deployment in production environments
+- Demonstrable experience with cloud-native AI architectures
+- Real-world experience with RAG pipelines and LLM integration
+- Understanding of FAIR data principles and research data management
+- Security-conscious approach to AI application development
+- Ability to work with large-scale datasets and high-performance computing
+- Strong coding skills in Python, containerization, and cloud technologies

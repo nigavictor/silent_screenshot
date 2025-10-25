@@ -1,0 +1,275 @@
+[
+  {
+    "totalLatency": 14659.300000000745,
+    "networkLatency": 11339.800000000745,
+    "displayLatency": 3315.199999999255,
+    "mode": "Combo",
+    "timestamp": 1761215213197
+  },
+  {
+    "totalLatency": 11162.099999997765,
+    "networkLatency": 8205.20000000298,
+    "displayLatency": 2947.7999999970198,
+    "mode": "Combo",
+    "timestamp": 1761215645339
+  },
+  {
+    "totalLatency": 15034.900000002235,
+    "networkLatency": 8714.300000000745,
+    "displayLatency": 6313.5,
+    "mode": "Combo",
+    "timestamp": 1761215964546
+  },
+  {
+    "totalLatency": 9170.599999997765,
+    "networkLatency": 7162.699999999255,
+    "displayLatency": 1999.8999999985099,
+    "mode": "Combo",
+    "timestamp": 1761216702672
+  },
+  {
+    "totalLatency": 11157.70000000298,
+    "networkLatency": 8556.29999999702,
+    "displayLatency": 2585.60000000149,
+    "mode": "Combo",
+    "timestamp": 1761217341152
+  },
+  {
+    "totalLatency": 4748.60000000149,
+    "networkLatency": 4736.60000000149,
+    "displayLatency": 4.399999998509884,
+    "mode": "Voice",
+    "timestamp": 1761220128974
+  },
+  {
+    "totalLatency": 3669.0,
+    "networkLatency": 3658.5,
+    "displayLatency": 3.7000000029802322,
+    "mode": "Voice",
+    "timestamp": 1761220617824
+  },
+  {
+    "totalLatency": 4556.79999999702,
+    "networkLatency": 4547.30000000447,
+    "displayLatency": 1.1999999955296516,
+    "mode": "Voice",
+    "timestamp": 1761221180302
+  },
+  {
+    "totalLatency": 5961.30000000447,
+    "networkLatency": 5955.20000000298,
+    "displayLatency": 1.0,
+    "mode": "Voice",
+    "timestamp": 1761247692422
+  },
+  {
+    "totalLatency": 6777.39999999851,
+    "networkLatency": 6769.79999999702,
+    "displayLatency": 0.6999999955296516,
+    "mode": "Voice",
+    "timestamp": 1761249052339
+  },
+  {
+    "totalLatency": 4455.5999999940395,
+    "networkLatency": 4449.39999999851,
+    "displayLatency": 1.2999999970197678,
+    "mode": "Voice",
+    "timestamp": 1761249127418
+  },
+  {
+    "totalLatency": 4244.89999999851,
+    "networkLatency": 4231.30000000447,
+    "displayLatency": 2.2000000029802322,
+    "mode": "Voice",
+    "timestamp": 1761249971378
+  },
+  {
+    "totalLatency": 5399.5,
+    "networkLatency": 5391.4000000059605,
+    "displayLatency": 1.0,
+    "mode": "Voice",
+    "timestamp": 1761250249149
+  },
+  {
+    "totalLatency": 4901.10000000149,
+    "networkLatency": 4884.29999999702,
+    "displayLatency": 7.0,
+    "mode": "Voice",
+    "timestamp": 1761253755927
+  },
+  {
+    "totalLatency": 4048.7999999970198,
+    "networkLatency": 4045.7999999970198,
+    "displayLatency": 1.1999999955296516,
+    "mode": "Voice",
+    "timestamp": 1761254111612
+  },
+  {
+    "totalLatency": 9108.20000000298,
+    "networkLatency": 9098.0,
+    "displayLatency": 1.3000000044703484,
+    "mode": "Voice",
+    "timestamp": 1761254128887
+  },
+  {
+    "totalLatency": 10569.19999999553,
+    "networkLatency": 10556.40000000596,
+    "displayLatency": 1.3999999985098839,
+    "mode": "Voice",
+    "timestamp": 1761254130381
+  },
+  {
+    "totalLatency": 12744.19999999553,
+    "networkLatency": 12739.10000000149,
+    "displayLatency": 1.0,
+    "mode": "Voice",
+    "timestamp": 1761254132547
+  },
+  {
+    "totalLatency": 14593.29999999702,
+    "networkLatency": 14568.09999999404,
+    "displayLatency": 0.8999999985098839,
+    "mode": "Voice",
+    "timestamp": 1761254134546
+  },
+  {
+    "totalLatency": 16031.5,
+    "networkLatency": 16019.79999999702,
+    "displayLatency": 0.8999999985098839,
+    "mode": "Voice",
+    "timestamp": 1761254136291
+  },
+  {
+    "totalLatency": 3065.2000000029802,
+    "networkLatency": 3057.39999999851,
+    "displayLatency": 2.7000000029802322,
+    "mode": "Voice",
+    "timestamp": 1761254244000
+  },
+  {
+    "totalLatency": 5336.19999999553,
+    "networkLatency": 5328.5,
+    "displayLatency": 0.7999999970197678,
+    "mode": "Voice",
+    "timestamp": 1761254246346
+  },
+  {
+    "totalLatency": 7494.60000000149,
+    "networkLatency": 7489.0,
+    "displayLatency": 0.8000000044703484,
+    "mode": "Voice",
+    "timestamp": 1761254248777
+  },
+  {
+    "totalLatency": 8950.39999999851,
+    "networkLatency": 8945.5,
+    "displayLatency": 0.5,
+    "mode": "Voice",
+    "timestamp": 1761254250362
+  },
+  {
+    "totalLatency": 11173.69999999553,
+    "networkLatency": 11165.90000000596,
+    "displayLatency": 1.8999999985098839,
+    "mode": "Voice",
+    "timestamp": 1761254252658
+  },
+  {
+    "totalLatency": 13007.20000000298,
+    "networkLatency": 12999.80000000447,
+    "displayLatency": 1.7000000029802322,
+    "mode": "Voice",
+    "timestamp": 1761254254601
+  },
+  {
+    "totalLatency": 15825.89999999851,
+    "networkLatency": 15819.39999999851,
+    "displayLatency": 2.600000001490116,
+    "mode": "Voice",
+    "timestamp": 1761254257471
+  },
+  {
+    "totalLatency": 17831.20000000298,
+    "networkLatency": 17816.70000000298,
+    "displayLatency": 7.0,
+    "mode": "Voice",
+    "timestamp": 1761254259743
+  },
+  {
+    "totalLatency": 19809.69999999553,
+    "networkLatency": 19798.80000000447,
+    "displayLatency": 3.399999998509884,
+    "mode": "Voice",
+    "timestamp": 1761254261782
+  },
+  {
+    "totalLatency": 21797.89999999851,
+    "networkLatency": 21788.10000000149,
+    "displayLatency": 1.3999999985098839,
+    "mode": "Voice",
+    "timestamp": 1761254264027
+  },
+  {
+    "totalLatency": 6615.79999999702,
+    "networkLatency": 6603.80000000447,
+    "displayLatency": 4.199999995529652,
+    "mode": "Voice",
+    "timestamp": 1761254494228
+  },
+  {
+    "totalLatency": 8448.5,
+    "networkLatency": 8441.89999999851,
+    "displayLatency": 0.7999999970197678,
+    "mode": "Voice",
+    "timestamp": 1761254496165
+  },
+  {
+    "totalLatency": 10850.0,
+    "networkLatency": 10841.5,
+    "displayLatency": 3.0,
+    "mode": "Voice",
+    "timestamp": 1761254498841
+  },
+  {
+    "totalLatency": 12696.5,
+    "networkLatency": 12690.80000000447,
+    "displayLatency": 1.0,
+    "mode": "Voice",
+    "timestamp": 1761254500153
+  },
+  {
+    "totalLatency": 14605.89999999851,
+    "networkLatency": 14600.90000000596,
+    "displayLatency": 0.6999999955296516,
+    "mode": "Voice",
+    "timestamp": 1761254501893
+  },
+  {
+    "totalLatency": 15542.69999999553,
+    "networkLatency": 15530.79999999702,
+    "displayLatency": 3.6999999955296516,
+    "mode": "Voice",
+    "timestamp": 1761254503350
+  },
+  {
+    "totalLatency": 17229.30000000447,
+    "networkLatency": 17220.60000000149,
+    "displayLatency": 2.100000001490116,
+    "mode": "Voice",
+    "timestamp": 1761254505488
+  },
+  {
+    "totalLatency": 18552.89999999851,
+    "networkLatency": 18541.30000000447,
+    "displayLatency": 3.899999998509884,
+    "mode": "Voice",
+    "timestamp": 1761254506931
+  },
+  {
+    "totalLatency": 16895.0,
+    "networkLatency": 16886.20000000298,
+    "displayLatency": 2.100000001490116,
+    "mode": "Voice",
+    "timestamp": 1761254508464
+  }
+]
